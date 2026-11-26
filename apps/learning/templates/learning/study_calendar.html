@@ -1,7 +1,7 @@
 {% extends "core/base.html" %}
 {% load static %}
 
-{% block title %}讀書行事曆｜StudyTrack{% endblock %}
+{% block title %}我的行事曆｜StudyTrack{% endblock %}
 
 {% block page_css %}
   <link rel="stylesheet" href="{% static 'final-study/css/study-calendar.css' %}">
@@ -13,11 +13,11 @@
   <main class="study-calendar shell" aria-labelledby="calendar-title">
     <header class="study-calendar__header">
       <div>
-        <p class="study-calendar__eyebrow">STUDY PLANNING</p>
-        <h1 id="calendar-title">讀書行事曆</h1>
-        <p>把每天要讀的內容放進清楚的位置。</p>
+        <p class="study-calendar__eyebrow">DAILY PLANNER</p>
+        <h1 id="calendar-title">我的行事曆</h1>
+        <p>把課程、考試、報告與生活提醒安排進行事曆。</p>
       </div>
-      <a class="study-calendar__add" href="{% url 'learning:study-task-create' %}?date={{ display_month|date:'Y-m' }}-01">新增讀書事項</a>
+      <a class="study-calendar__add" href="{% url 'learning:study-task-create' %}?date={{ today|date:'Y-m-d' }}">新增事項</a>
     </header>
 
     <nav class="study-calendar__month-nav" aria-label="切換月份">
@@ -33,13 +33,16 @@
       {% for week in calendar_weeks %}
         {% for cell in week %}
           <article class="study-calendar__day{% if not cell.is_current_month %} study-calendar__day--outside{% endif %}">
-            <span class="study-calendar__date">{{ cell.date.day }}</span>
+            <a class="study-calendar__date" href="{% url 'learning:study-task-create' %}?date={{ cell.date|date:'Y-m-d' }}" aria-label="新增 {{ cell.date|date:'Y 年 n 月 j 日' }} 的事項">{{ cell.date.day }}</a>
             <ul class="study-calendar__tasks">
               {% for task in cell.tasks %}
-                <li class="study-calendar__task">
-                  <a href="{% url 'learning:study-task-edit' task.id %}">{{ task.title }}</a>
+                <li class="study-calendar__task study-calendar__task--{{ task.category }}{% if task.is_completed %} study-calendar__task--completed{% endif %}">
+                  <span class="study-calendar__task-category">{{ task.get_category_display }}</span>
+                  <a class="study-calendar__task-title" href="{% url 'learning:study-task-edit' task.id %}">{{ task.title }}</a>
+                  {% if task.course %}<span class="study-calendar__task-course">{{ task.course.name }}</span>{% endif %}
                   <form method="post" action="{% url 'learning:study-task-toggle' task.id %}">
                     {% csrf_token %}
+                    <input type="hidden" name="return_to" value="calendar">
                     <button type="submit">{% if task.is_completed %}標記未完成{% else %}完成{% endif %}</button>
                   </form>
                   <form method="post" action="{% url 'learning:study-task-delete' task.id %}">
@@ -54,6 +57,6 @@
       {% endfor %}
     </section>
 
-    <p class="study-calendar__helper">點選事項可編輯內容與日期。</p>
+    <p class="study-calendar__helper">點選日期即可新增事項；點選事項可編輯內容與日期。</p>
   </main>
 {% endblock %}

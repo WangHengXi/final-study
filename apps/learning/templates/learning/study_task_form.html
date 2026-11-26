@@ -11,9 +11,9 @@
 
 {% block content %}
   <main class="study-task-form shell" aria-labelledby="study-task-form-title">
-    <a class="study-task-form__back" href="{% url 'learning:study-calendar' %}">← 回到讀書行事曆</a>
+    <a class="study-task-form__back" href="{% url 'learning:study-calendar' %}">← 回到我的行事曆</a>
     <section class="study-task-form__panel">
-      <p class="study-calendar__eyebrow">DAILY STUDY PLAN</p>
+      <p class="study-calendar__eyebrow">DAILY PLANNER</p>
       <h1 id="study-task-form-title">{{ form_title }}</h1>
       <form method="post" class="study-task-form__fields" novalidate>
         {% csrf_token %}
@@ -21,6 +21,9 @@
           <div role="alert">{{ form.non_field_errors }}</div>
         {% endif %}
         {% for field in form %}
+          {% if field.name == "repeat_weekdays" or field.name == "repeat_until" %}
+            {% if forloop.first %}{% endif %}
+          {% elif field.name == "repeat_mode" %}
           <div class="study-task-form__field">
             <label for="{{ field.id_for_label }}">{{ field.label }}</label>
             {{ field }}
@@ -28,9 +31,46 @@
               <p role="alert">{{ field.errors|striptags }}</p>
             {% endif %}
           </div>
+          <div class="study-task-form__recurrence-details" data-recurrence-details hidden>
+            {% for recurrence_field in form %}
+              {% if recurrence_field.name == "repeat_weekdays" or recurrence_field.name == "repeat_until" %}
+                <div class="study-task-form__field">
+                  <label for="{{ recurrence_field.id_for_label }}">{{ recurrence_field.label }}</label>
+                  {{ recurrence_field }}
+                  {% if recurrence_field.errors %}
+                    <p role="alert">{{ recurrence_field.errors|striptags }}</p>
+                  {% endif %}
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+          {% else %}
+            <div class="study-task-form__field">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}
+                <p role="alert">{{ field.errors|striptags }}</p>
+              {% endif %}
+            </div>
+          {% endif %}
         {% endfor %}
         <button class="study-calendar__add" type="submit">儲存事項</button>
       </form>
     </section>
   </main>
+{% endblock %}
+
+{% block page_js %}
+  <script>
+    (() => {
+      const repeatMode = document.getElementById("id_repeat_mode");
+      const recurrenceDetails = document.querySelector("[data-recurrence-details]");
+      if (!repeatMode || !recurrenceDetails) return;
+      const updateRecurrenceDetails = () => {
+        recurrenceDetails.hidden = repeatMode.value !== "weekly";
+      };
+      repeatMode.addEventListener("change", updateRecurrenceDetails);
+      updateRecurrenceDetails();
+    })();
+  </script>
 {% endblock %}

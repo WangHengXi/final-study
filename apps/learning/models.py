@@ -38,6 +38,13 @@ class Course(models.Model):
 
 
 class StudyTask(models.Model):
+    class Category(models.TextChoices):
+        GENERAL = "general", "一般事項"
+        STUDY = "study", "讀書／複習"
+        EXAM = "exam", "考試"
+        ASSIGNMENT = "assignment", "作業／報告"
+        LIFE = "life", "生活提醒"
+
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -46,6 +53,12 @@ class StudyTask(models.Model):
     )
     scheduled_date = models.DateField(verbose_name="安排日期")
     title = models.CharField(max_length=120, verbose_name="讀書事項")
+    category = models.CharField(
+        max_length=16,
+        choices=Category,
+        default=Category.GENERAL,
+        verbose_name="分類",
+    )
     course = models.ForeignKey(
         Course,
         null=True,

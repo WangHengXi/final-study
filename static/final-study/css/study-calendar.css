@@ -109,7 +109,16 @@
 }
 
 .study-calendar__date {
+  display: inline-flex;
+  border-radius: 999px;
+  color: var(--text);
   font-weight: 800;
+  padding: 2px 6px;
+}
+
+.study-calendar__date:hover,
+.study-calendar__date:focus-visible {
+  background: var(--primary-surface);
 }
 
 .study-calendar__tasks {
@@ -118,16 +127,70 @@
   list-style: none;
 }
 
-.study-calendar__tasks li {
+.study-calendar__task {
+  --task-accent: #93879d;
+  --task-surface: #f1edf3;
   overflow: hidden;
-  border-radius: 6px;
-  background: var(--surface-subtle);
+  border-left: 3px solid var(--task-accent);
+  border-radius: 7px;
+  background: var(--task-surface);
   margin-top: 5px;
   padding: 3px 6px;
   color: var(--text);
   font-size: .78rem;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.study-calendar__task--general {
+  --task-accent: #756380;
+  --task-surface: #EEEAF2;
+}
+
+.study-calendar__task--study {
+  --task-accent: #526A85;
+  --task-surface: #E6EEF7;
+}
+
+.study-calendar__task--exam {
+  --task-accent: #9A5D70;
+  --task-surface: #F7E3E8;
+}
+
+.study-calendar__task--assignment {
+  --task-accent: #9A704F;
+  --task-surface: #F7EBDD;
+}
+
+.study-calendar__task--life {
+  --task-accent: #58735D;
+  --task-surface: #E6F0E8;
+}
+
+.study-calendar__task-category {
+  display: inline-block;
+  margin-right: 4px;
+  color: var(--task-accent);
+  font-size: .65rem;
+  font-weight: 800;
+}
+
+.study-calendar__task-title {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.study-calendar__task-course {
+  color: var(--text-muted);
+  font-size: .68rem;
+}
+
+.study-calendar__task--completed {
+  opacity: .62;
+}
+
+.study-calendar__task--completed .study-calendar__task-title {
+  text-decoration: line-through;
 }
 
 .study-calendar__task form { display: inline; }
@@ -190,6 +253,40 @@
   margin: 0;
   color: var(--error-text);
   font-size: .9rem;
+}
+
+.study-task-form__recurrence-details {
+  display: grid;
+  gap: 20px;
+  border-left: 2px solid var(--primary);
+  background: var(--primary-surface);
+  padding: 16px;
+}
+
+.study-task-form__recurrence-details[hidden] {
+  display: none;
+}
+
+.study-task-form__recurrence-details ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.study-task-form__recurrence-details li label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.study-task-form__recurrence-details input[type="checkbox"] {
+  width: auto;
+  accent-color: var(--primary);
 }
 
 @media (max-width: 680px) {

@@ -1,4 +1,5 @@
 from django.shortcuts import redirect, render
+from datetime import timedelta
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponse, JsonResponse
 from django.utils import timezone
@@ -41,13 +42,31 @@ class OverviewView(LoginRequiredMixin, View):
             owner=request.user,
             scheduled_date=today,
         ).select_related("course")
+        week_start = today - timedelta(days=today.weekday())
+        week_end = week_start + timedelta(days=7)
+        tasks_by_date = {}
+        for task in StudyTask.objects.filter(
+            owner=request.user,
+            scheduled_date__gte=week_start,
+            scheduled_date__lt=week_end,
+        ).select_related("course"):
+            tasks_by_date.setdefault(task.scheduled_date, []).append(task)
+        weekday_labels = ("週一", "週二", "週三", "週四", "週五", "週六", "週日")
+        week_plan = [
+            {
+                "date": week_start + timedelta(days=offset),
+                "weekday_label": weekday_labels[offset],
+                "tasks": tasks_by_date.get(week_start + timedelta(days=offset), []),
+            }
+            for offset in range(7)
+        ]
         return render(
             request,
             "core/dashboard.html",
             {
                 "today": today,
-                "incomplete_tasks": today_tasks.filter(is_completed=False),
-                "completed_tasks": today_tasks.filter(is_completed=True),
+                "today_tasks": today_tasks,
+                "week_plan": week_plan,
             },
         )
 

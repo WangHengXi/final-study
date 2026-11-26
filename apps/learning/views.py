@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -53,6 +54,7 @@ class StudyCalendarView(LoginRequiredMixin, View):
         return date.today().replace(day=1)
 
     def get(self, request):
+        today = date.today()
         display_month = self.get_display_month(request.GET.get("month"))
         next_month = (display_month.replace(day=28) + timedelta(days=4)).replace(
             day=1
@@ -91,6 +93,7 @@ class StudyCalendarView(LoginRequiredMixin, View):
                 "previous_month": previous_month,
                 "next_month": next_month,
                 "calendar_weeks": calendar_weeks,
+                "today": today,
             },
         )
 
@@ -116,7 +119,7 @@ class StudyTaskCreateView(LoginRequiredMixin, View):
                     owner=request.user,
                     initial=self.get_initial(request),
                 ),
-                "form_title": "新增讀書事項",
+                "form_title": "新增事項",
             },
         )
 
@@ -125,13 +128,29 @@ class StudyTaskCreateView(LoginRequiredMixin, View):
         if form.is_valid():
             task = form.save(commit=False)
             task.owner = request.user
-            task.save()
+            recurrence_dates = form.get_recurrence_dates()
+            if recurrence_dates:
+                tasks = [
+                    StudyTask(
+                        owner=request.user,
+                        scheduled_date=scheduled_date,
+                        title=task.title,
+                        category=task.category,
+                        course=task.course,
+                        notes=task.notes,
+                    )
+                    for scheduled_date in recurrence_dates
+                ]
+                with transaction.atomic():
+                    StudyTask.objects.bulk_create(tasks)
+            else:
+                task.save()
             return self.redirect_to_task_month(task)
 
         return render(
             request,
             self.template_name,
-            {"form": form, "form_title": "新增讀書事項"},
+            {"form": form, "form_title": "新增事項"},
             status=400,
         )
 
@@ -157,7 +176,7 @@ class StudyTaskEditView(StudyTaskCreateView):
             self.template_name,
             {
                 "form": StudyTaskForm(owner=request.user, instance=task),
-                "form_title": "編輯讀書事項",
+                "form_title": "編輯事項",
                 "task": task,
             },
         )
@@ -178,7 +197,7 @@ class StudyTaskEditView(StudyTaskCreateView):
             self.template_name,
             {
                 "form": form,
-                "form_title": "編輯讀書事項",
+                "form_title": "編輯事項",
                 "task": task,
             },
             status=400,
@@ -199,13 +218,18 @@ class StudyTaskActionMixin:
             f"{calendar_url}?month={task.scheduled_date.strftime('%Y-%m')}"
         )
 
+    def redirect_after_toggle(self, request, task):
+        if request.POST.get("return_to") == "overview":
+            return redirect("core:overview")
+        return self.redirect_to_task_month(task)
+
 
 class StudyTaskToggleView(LoginRequiredMixin, StudyTaskActionMixin, View):
     def post(self, request, task_id):
         task = self.get_task(request, task_id)
         task.is_completed = not task.is_completed
         task.save(update_fields=["is_completed", "updated_at"])
-        return self.redirect_to_task_month(task)
+        return self.redirect_after_toggle(request, task)
 
 
 class StudyTaskDeleteView(LoginRequiredMixin, StudyTaskActionMixin, View):
