@@ -1,0 +1,26 @@
+{% extends "core/base.html" %}
+{% block title %}我的個人頁｜StudyTrack{% endblock %}
+
+{% block body_class %}profile-page{% endblock %}
+
+{% block content %}
+  <main class="profile-shell" aria-labelledby="profile-title">
+    <section class="profile-card">
+      <div class="profile-avatar" data-testid="profile-avatar">{{ avatar_text }}</div>
+      <p class="profile-eyebrow">MY PROFILE</p>
+      <h1 id="profile-title">{{ resolved_display_name }}</h1>
+      <p class="profile-username">@{{ user.username }}</p>
+
+      {% if profile.bio %}
+        <p class="profile-bio" data-testid="profile-bio">{{ profile.bio }}</p>
+      {% endif %}
+
+      <a class="profile-action" href="{% url 'core:profile-edit' %}">編輯個人資料</a>
+    </section>
+
+    <aside class="profile-privacy" aria-label="隱私提示">
+      <h2>你的隱私</h2>
+      <p>你的課程、錯題、行事曆與待辦事項皆為私人，其他使用者無法查看。</p>
+    </aside>
+  </main>
+{% endblock %}

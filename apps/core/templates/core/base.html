@@ -1,6 +1,6 @@
 {% load static %}
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="{{ active_theme }}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,6 +11,7 @@
     {% block page_css %}{% endblock %}
     <link rel="stylesheet" href="{% static 'core/studytrack-theme.css' %}">
     <link rel="stylesheet" href="{% static 'core/navbar.css' %}">
+    <script src="{% static 'core/navbar.js' %}" defer></script>
   </head>
 
   <body class="{% block body_class %}{% endblock %}">

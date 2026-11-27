@@ -3,6 +3,15 @@ from django.db import models
 
 
 class UserProfile(models.Model):
+    class Theme(models.TextChoices):
+        LAVENDER = "lavender", "薰衣草紫"
+        SAGE = "sage", "鼠尾草綠"
+        MIST_BLUE = "mist-blue", "霧藍色"
+        ROSE = "rose", "玫瑰豆沙"
+        APRICOT = "apricot", "杏茶棕"
+        GRAPHITE = "graphite", "石墨灰"
+        MINIMAL_WHITE = "minimal-white", "極簡白"
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -13,6 +22,17 @@ class UserProfile(models.Model):
         max_length=50,
         blank=True,
         verbose_name="顯示名稱",
+    )
+    bio = models.CharField(
+        max_length=200,
+        blank=True,
+        verbose_name="自我介紹",
+    )
+    theme = models.CharField(
+        max_length=20,
+        choices=Theme.choices,
+        default=Theme.LAVENDER,
+        verbose_name="介面主題",
     )
 
     class Meta:

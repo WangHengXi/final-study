@@ -182,3 +182,4 @@ class HomePageTests(TestCase):
         self.assertContains(response, "weekly-plan__pill--study")
         self.assertContains(response, "weekly-plan__pill--life")
         self.assertNotContains(response, "別人的本週事項")
+        self.assertNotContains(response, "你的課程、錯題、行事曆與待辦事項皆為私人")

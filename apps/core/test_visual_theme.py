@@ -12,21 +12,19 @@ from apps.learning.models import Chapter, Course
 
 
 class MorandiVisualThemeTests(SimpleTestCase):
-    def test_shared_theme_exposes_the_morandi_purple_and_white_palette(self):
+    def test_shared_theme_exposes_the_default_lavender_theme_variables(self):
         theme_path = finders.find("core/studytrack-theme.css")
 
         self.assertIsNotNone(theme_path)
         theme_source = Path(theme_path).read_text(encoding="utf-8")
 
         for declaration in (
-            "--page-bg: #faf9fc;",
-            "--surface: #ffffff;",
-            "--surface-subtle: #eeeaf2;",
-            "--primary: #766782;",
-            "--text: #403849;",
-            "--text-muted: #6f6678;",
-            "--border: #ddd5e4;",
-            "--focus: #766782;",
+            "--theme-primary: #82748e;",
+            "--theme-page-bg: #f8f6fa;",
+            "--theme-soft: #eeeaf2;",
+            "--theme-accent: #ead1d7;",
+            "--theme-border: #ded7e4;",
+            "--theme-text: #393741;",
         ):
             with self.subTest(declaration=declaration):
                 self.assertIn(declaration, theme_source)
@@ -40,7 +38,6 @@ class MorandiVisualThemeTests(SimpleTestCase):
             settings.BASE_DIR / "apps/core/templates/core/home.html",
         )
         retired_colors = (
-            "#ead1d7",
             "#dfbec7",
             "#dfbcc6",
             "#f0f3f0",
@@ -63,7 +60,6 @@ class MorandiVisualThemeTests(SimpleTestCase):
             settings.BASE_DIR / "apps/learning/templates/learning/question_form.html",
         )
         retired_colors = (
-            "#ead1d7",
             "#dfbec7",
             "#dfbcc6",
             "#f0f3f0",
@@ -89,6 +85,21 @@ class MorandiVisualThemeTests(SimpleTestCase):
                 self.assertNotIn("bg-red-50", source)
                 self.assertNotIn("text-red-700", source)
                 self.assertIn("theme-error", source)
+
+    def test_general_highlights_use_theme_variables_while_task_categories_stay_fixed(self):
+        home_source = (
+            settings.BASE_DIR / "static/final-study/css/home.css"
+        ).read_text(encoding="utf-8")
+        calendar_source = (
+            settings.BASE_DIR / "static/final-study/css/study-calendar.css"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn("background:var(--theme-soft)", home_source)
+        self.assertIn("background:var(--theme-accent)", home_source)
+        for category_color in ("#756380", "#526A85", "#9A5D70", "#9A704F", "#58735D"):
+            self.assertIn(category_color, home_source)
+        for category_color in ("#756380", "#526A85", "#9A5D70", "#9A704F", "#58735D"):
+            self.assertIn(category_color, calendar_source)
 
 
 class MorandiVisualThemePageTests(TestCase):
@@ -137,3 +148,14 @@ class MorandiVisualThemePageTests(TestCase):
                     response,
                     f'href="{static("core/studytrack-theme.css")}"',
                 )
+
+    def test_shared_shell_uses_default_and_saved_user_themes(self):
+        guest_response = self.client.get(reverse("core:home"))
+        self.assertContains(guest_response, 'data-theme="lavender"')
+
+        self.user.profile.theme = "sage"
+        self.user.profile.save(update_fields=["theme"])
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("core:overview"))
+
+        self.assertContains(response, 'data-theme="sage"')

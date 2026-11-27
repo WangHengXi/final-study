@@ -1,14 +1,21 @@
 :root {
-  --page-bg: #faf9fc;
+  --theme-primary: #82748e;
+  --theme-page-bg: #f8f6fa;
+  --theme-soft: #eeeaf2;
+  --theme-accent: #ead1d7;
+  --theme-border: #ded7e4;
+  --theme-text: #393741;
+  --theme-muted: #6f6777;
+  --page-bg: var(--theme-page-bg);
   --surface: #ffffff;
-  --surface-subtle: #eeeaf2;
-  --primary: #766782;
-  --primary-surface: #eeeaf2;
-  --primary-surface-hover: #e2dbe9;
-  --border: #ddd5e4;
-  --text: #403849;
-  --text-muted: #6f6678;
-  --focus: #766782;
+  --surface-subtle: var(--theme-soft);
+  --primary: var(--theme-primary);
+  --primary-surface: var(--theme-soft);
+  --primary-surface-hover: var(--theme-accent);
+  --border: var(--theme-border);
+  --text: var(--theme-text);
+  --text-muted: var(--theme-muted);
+  --focus: var(--theme-primary);
   --error-text: #7a354a;
   --paper: var(--page-bg);
   --ink: var(--text);
@@ -19,6 +26,66 @@
   --card: var(--surface);
   --card-radius: 16px;
   --button-radius: 999px;
+}
+
+html[data-theme="sage"] {
+  --theme-primary: #667c68;
+  --theme-page-bg: #e8f0e6;
+  --theme-soft: #dce8d8;
+  --theme-accent: #dce8d8;
+  --theme-border: #c5d5c2;
+  --theme-text: #344536;
+  --theme-muted: #5d6c5e;
+}
+
+html[data-theme="mist-blue"] {
+  --theme-primary: #61758c;
+  --theme-page-bg: #e7eef5;
+  --theme-soft: #d9e5f0;
+  --theme-accent: #d9e5f0;
+  --theme-border: #c6d5e3;
+  --theme-text: #34424f;
+  --theme-muted: #586a7b;
+}
+
+html[data-theme="rose"] {
+  --theme-primary: #986978;
+  --theme-page-bg: #f5e8ec;
+  --theme-soft: #eed5dc;
+  --theme-accent: #eed5dc;
+  --theme-border: #e2c3cd;
+  --theme-text: #513842;
+  --theme-muted: #7a5863;
+}
+
+html[data-theme="apricot"] {
+  --theme-primary: #92745b;
+  --theme-page-bg: #f4ece3;
+  --theme-soft: #eadbcb;
+  --theme-accent: #eadbcb;
+  --theme-border: #ddc8b2;
+  --theme-text: #4f4034;
+  --theme-muted: #74604e;
+}
+
+html[data-theme="graphite"] {
+  --theme-primary: #5f6268;
+  --theme-page-bg: #f0f1f2;
+  --theme-soft: #dee0e3;
+  --theme-accent: #dee0e3;
+  --theme-border: #cdd0d4;
+  --theme-text: #35373b;
+  --theme-muted: #62656b;
+}
+
+html[data-theme="minimal-white"] {
+  --theme-primary: #55555a;
+  --theme-page-bg: #fafafa;
+  --theme-soft: #eeeeee;
+  --theme-accent: #eeeeee;
+  --theme-border: #dedede;
+  --theme-text: #35353a;
+  --theme-muted: #66666b;
 }
 
 html,

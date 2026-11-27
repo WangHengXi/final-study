@@ -1,0 +1,28 @@
+{% extends "core/base.html" %}
+{% block title %}編輯個人資料｜StudyTrack{% endblock %}
+
+{% block body_class %}profile-page{% endblock %}
+
+{% block content %}
+  <main class="profile-shell" aria-labelledby="profile-edit-title">
+    <section class="profile-card profile-card--form">
+      <p class="profile-eyebrow">PROFILE</p>
+      <h1 id="profile-edit-title">編輯個人資料</h1>
+      <form method="post" class="profile-form">
+        {% csrf_token %}
+        {% if form.errors %}<p class="profile-form__error">請確認下列欄位。</p>{% endif %}
+        {% for field in form %}
+          <div class="profile-form__field">
+            {{ field.label_tag }}
+            {{ field }}
+            {% for error in field.errors %}<p class="profile-form__error">{{ error }}</p>{% endfor %}
+          </div>
+        {% endfor %}
+        <div class="profile-form__actions">
+          <a href="{% url 'core:profile' %}">取消</a>
+          <button type="submit">儲存變更</button>
+        </div>
+      </form>
+    </section>
+  </main>
+{% endblock %}

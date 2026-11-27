@@ -5,7 +5,14 @@ from django.http import HttpResponse, JsonResponse
 from django.utils import timezone
 from django.views import View
 
+from apps.accounts.forms import ThemePreferenceForm, UserProfileForm
+from apps.accounts.models import UserProfile
 from apps.learning.models import StudyTask
+
+
+def get_user_profile(user):
+    profile, _ = UserProfile.objects.get_or_create(user=user)
+    return profile
 
 class GoHomeView(View):
     def get(self, request):
@@ -68,6 +75,68 @@ class OverviewView(LoginRequiredMixin, View):
                 "today_tasks": today_tasks,
                 "week_plan": week_plan,
             },
+        )
+
+
+class ProfileView(LoginRequiredMixin, View):
+    def get(self, request):
+        profile = get_user_profile(request.user)
+        display_name = profile.display_name or request.user.get_username()
+        return render(
+            request,
+            "core/profile.html",
+            {
+                "profile": profile,
+                "resolved_display_name": display_name,
+                "avatar_text": display_name[:1],
+            },
+        )
+
+
+class ProfileEditView(LoginRequiredMixin, View):
+    template_name = "core/profile_edit.html"
+
+    def get(self, request):
+        return render(
+            request,
+            self.template_name,
+            {"form": UserProfileForm(instance=get_user_profile(request.user))},
+        )
+
+    def post(self, request):
+        profile = get_user_profile(request.user)
+        form = UserProfileForm(request.POST, instance=profile)
+        if form.is_valid():
+            form.save()
+            return redirect("core:profile")
+        return render(request, self.template_name, {"form": form})
+
+
+class SettingsView(LoginRequiredMixin, View):
+    template_name = "core/settings.html"
+
+    def get(self, request):
+        profile = get_user_profile(request.user)
+        return render(
+            request,
+            self.template_name,
+            {
+                "form": ThemePreferenceForm(initial={"theme": profile.theme}),
+                "theme_choices": UserProfile.Theme.choices,
+            },
+        )
+
+    def post(self, request):
+        profile = get_user_profile(request.user)
+        form = ThemePreferenceForm(request.POST)
+        if form.is_valid():
+            profile.theme = form.cleaned_data["theme"]
+            profile.save(update_fields=["theme"])
+            return redirect("core:settings")
+        return render(
+            request,
+            self.template_name,
+            {"form": form, "theme_choices": UserProfile.Theme.choices},
         )
 
 class GreetingView(View):

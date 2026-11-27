@@ -5,5 +5,5 @@ from .models import UserProfile
 
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
-    list_display = ("user", "display_name")
+    list_display = ("user", "display_name", "theme")
     search_fields = ("user__username", "display_name")

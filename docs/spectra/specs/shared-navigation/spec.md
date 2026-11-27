@@ -153,82 +153,137 @@ tests:
 ---
 ### Requirement: Authenticated navigation
 
-The default shared navbar SHALL give authenticated users access to the StudyTrack home page, their study dashboard, study calendar, course list, and a safe logout action without requiring a UserProfile.
+The default shared navbar SHALL give authenticated users access to the StudyTrack home page, their study dashboard, study calendar, course list, and a safe logout action without requiring a pre-existing UserProfile. It SHALL retain the existing Overview, calendar, course, and announced future-analysis navigation entries. It SHALL also provide a right-aligned account control containing a circular default text avatar and the resolved profile name, which is `display_name` when non-empty and `username` otherwise.
 
-#### Scenario: An authenticated user without a UserProfile views a learning page
+The authenticated navbar SHALL contain a main-menu disclosure and an account-menu disclosure. At most one disclosure SHALL be open at a time: opening either disclosure SHALL close the other, and activating an already open disclosure SHALL close it. A pointer interaction outside both disclosures SHALL close both. Activating any navigation link inside either disclosure, or submitting the account-menu logout form, SHALL close both before the browser continues navigation or submission. A newly rendered page SHALL initialize both disclosures closed.
 
-- **WHEN** an authenticated Django user without a UserProfile requests a course list page they are authorized to access
-- **THEN** the response renders successfully
-- **AND THEN** the navbar contains links to the home page, study dashboard, study calendar, and course list
-- **AND THEN** it contains a POST logout form with a CSRF token.
+The account disclosure SHALL reveal usable links labelled `我的個人頁` and `偏好設定` that target `/profile/` and `/settings/`, plus a CSRF-protected POST logout action. It SHALL NOT reveal an `編輯個人資料` link. The self-profile page SHALL retain its edit-profile control targeting `/profile/edit/`.
 
-##### Example: User without a profile can navigate
+#### Scenario: An authenticated user opens the account control
 
-- **GIVEN** an authenticated user named `no-profile-user` has no UserProfile and requests `/learning/courses/`
-- **WHEN** Django renders the response
-- **THEN** the response status is 200
-- **AND THEN** the navbar contains links to `/`, the study dashboard, `/learning/calendar/`, and `/learning/courses/`
-- **AND THEN** it contains a POST form targeting `/accounts/logout/` with `csrfmiddlewaretoken`.
+- **GIVEN** an authenticated user has display name `小林` and username `lin`
+- **WHEN** the user opens the account control
+- **THEN** the navbar renders the circular avatar text `小` and the account label `小林`
+- **AND** the account disclosure contains usable `我的個人頁` and `偏好設定` links and a CSRF-protected POST logout action
+- **AND** the account disclosure does not contain an `編輯個人資料` link.
+
+#### Scenario: Opening one disclosure closes the other
+
+- **GIVEN** an authenticated user has opened the main-menu disclosure
+- **WHEN** the user opens the account-menu disclosure
+- **THEN** the main-menu disclosure is closed
+- **AND** only the account-menu disclosure remains open.
+
+#### Scenario: User dismisses or navigates from a disclosure
+
+- **GIVEN** an authenticated user has opened either navbar disclosure
+- **WHEN** the user clicks outside both disclosures or activates a link inside the open disclosure
+- **THEN** both disclosures are closed before any resulting navigation
+- **AND** the destination page renders both disclosures closed.
+
+#### Scenario: User edits their profile from the self-profile page
+
+- **GIVEN** an authenticated user is viewing `/profile/`
+- **WHEN** the user activates the page's `編輯個人資料` control
+- **THEN** the browser navigates to `/profile/edit/`.
+
+#### Scenario: A user without a profile uses authenticated navigation
+
+- **GIVEN** an authenticated user has no pre-existing `UserProfile`
+- **WHEN** the user loads an authenticated page with the shared navbar
+- **THEN** the navigation remains renderable with the username as the account label
+- **AND** the main-menu and account-menu disclosures retain the same mutually exclusive behavior.
 
 
 <!-- @trace
-source: refresh-landing-and-add-study-calendar
-updated: 2026-11-26
+source: fix-navbar-menu-interactions
+updated: 2026-11-27
 code:
-  - apps/core/templates/core/includes/navbar.html
-  - staticfiles/core/studytrack-theme.1548516580d0.css.gz
-  - staticfiles/final-study/js/course-list.f6e433f1b9fb.js.gz
   - apps/core/views.py
-  - apps/learning/templates/learning/question_form.html
-  - apps/core/templates/core/dashboard.html
-  - apps/learning/templates/learning/course_setting_form.html
-  - static/final-study/css/study-calendar.css
-  - staticfiles/final-study/css/course-list.665fc8c21769.css.gz
-  - staticfiles/final-study/js/course-list.f6e433f1b9fb.js
-  - apps/learning/urls.py
-  - apps/core/static/core/studytrack-theme.css
-  - staticfiles/facebook/js/fbconnect.7274cde18d11.js.gz
-  - staticfiles/final-study/css/course-list.css.gz
-  - staticfiles/staticfiles.json
-  - static/final-study/css/home.css
-  - staticfiles/final-study/css/study-calendar.css.gz
-  - apps/learning/models.py
-  - apps/core/urls.py
-  - config/settings/dev.py
-  - staticfiles/core/studytrack-theme.css
-  - apps/learning/templates/learning/study_task_form.html
-  - staticfiles/core/studytrack-theme.1548516580d0.css
-  - staticfiles/final-study/css/home.css.gz
-  - staticfiles/core/studytrack-theme.css.gz
-  - staticfiles/final-study/css/home.6d88c3e6e35b.css
-  - staticfiles/final-study/css/home.css
-  - staticfiles/final-study/js/course-list.js.gz
-  - apps/core/tests.py
-  - apps/learning/forms.py
-  - apps/learning/tests.py
-  - apps/core/static/core/navbar.css
-  - staticfiles/final-study/css/study-calendar.css
-  - staticfiles/facebook/js/fbconnect.7274cde18d11.js
-  - staticfiles/final-study/css/course-list.665fc8c21769.css
-  - apps/learning/views.py
   - config/settings/base.py
-  - staticfiles/facebook/js/fbconnect.js
-  - apps/learning/templates/learning/course_detail.html
-  - apps/learning/templates/learning/study_calendar.html
-  - staticfiles/facebook/js/fbconnect.js.gz
-  - .env.example
-  - apps/core/templates/core/home.html
-  - staticfiles/final-study/css/study-calendar.ace1e748b3f7.css.gz
+  - staticfiles/core/navbar.b3d2e1ac1757.css.gz
+  - staticfiles/final-study/css/home.70d5095283a4.css.gz
+  - staticfiles/core/navbar.476a11706574.js
+  - staticfiles/core/studytrack-theme.css.gz
+  - apps/accounts/models.py
+  - staticfiles/core/studytrack-theme.13dbf3fcf9b6.css
+  - staticfiles/core/navbar.f40942726a84.css
+  - staticfiles/final-study/css/course-list.665fc8c21769.css.gz
+  - apps/core/templates/core/profile_edit.html
   - staticfiles/final-study/css/course-list.css
-  - staticfiles/final-study/css/study-calendar.ace1e748b3f7.css
-  - apps/learning/templates/learning/course_form.html
-  - apps/learning/migrations/0007_studytask.py
-  - apps/learning/templates/learning/course_list.html
-  - staticfiles/final-study/css/home.6d88c3e6e35b.css.gz
+  - staticfiles/core/navbar.css
+  - staticfiles/final-study/css/course-list.css.gz
+  - staticfiles/final-study/css/home.css
+  - staticfiles/final-study/css/home.ecd173c0dd65.css
+  - staticfiles/final-study/css/home.03d85e45020a.css.gz
+  - staticfiles/final-study/css/home.397e936b1d05.css
+  - apps/core/templates/core/profile.html
+  - staticfiles/final-study/css/study-calendar.f4e9877f5c9b.css.gz
   - staticfiles/final-study/js/course-list.js
+  - staticfiles/final-study/js/course-list.js.gz
+  - staticfiles/core/navbar.js.gz
+  - apps/core/templates/core/includes/navbar.html
+  - staticfiles/final-study/css/study-calendar.ace1e748b3f7.css
+  - apps/core/context_processors.py
+  - apps/core/static/core/navbar.js
+  - config/settings/dev.py
+  - staticfiles/core/navbar.476a11706574.js.gz
+  - staticfiles/final-study/css/study-calendar.css
+  - staticfiles/core/navbar.css.gz
+  - apps/accounts/admin.py
+  - staticfiles/final-study/css/home.03d85e45020a.css
+  - staticfiles/facebook/js/fbconnect.js.gz
+  - apps/core/templates/core/base.html
+  - staticfiles/core/navbar.bb3ede49cf4d.css
+  - staticfiles/core/navbar.b3d2e1ac1757.css
+  - staticfiles/final-study/css/home.5717c0c9a34a.css.gz
+  - staticfiles/final-study/css/home.css.gz
+  - staticfiles/final-study/css/study-calendar.ace1e748b3f7.css.gz
+  - staticfiles/core/navbar.js
+  - staticfiles/final-study/css/home.6d88c3e6e35b.css
+  - staticfiles/final-study/css/home.70d5095283a4.css
+  - staticfiles/core/studytrack-theme.a05ee7da02a5.css
+  - apps/core/static/core/navbar.css
+  - staticfiles/core/navbar.f40942726a84.css.gz
+  - staticfiles/final-study/css/home.397e936b1d05.css.gz
+  - staticfiles/final-study/css/home.ecd173c0dd65.css.gz
+  - staticfiles/final-study/css/study-calendar.d1c52399f567.css.gz
+  - staticfiles/final-study/js/course-list.f6e433f1b9fb.js
+  - staticfiles/staticfiles.json
+  - staticfiles/core/navbar.0ee8b3a3f164.css
+  - apps/core/tests.py
+  - staticfiles/core/studytrack-theme.1548516580d0.css
+  - staticfiles/core/studytrack-theme.13dbf3fcf9b6.css.gz
+  - .env.example
+  - staticfiles/core/studytrack-theme.a05ee7da02a5.css.gz
+  - staticfiles/final-study/css/course-list.665fc8c21769.css
+  - staticfiles/core/studytrack-theme.1548516580d0.css.gz
+  - staticfiles/core/studytrack-theme.css
+  - staticfiles/final-study/css/study-calendar.07c717a9d373.css
+  - apps/core/templates/core/settings.html
+  - apps/accounts/migrations/0002_userprofile_bio_userprofile_theme.py
+  - staticfiles/core/navbar.bb3ede49cf4d.css.gz
+  - staticfiles/facebook/js/fbconnect.js
+  - staticfiles/final-study/css/home.5717c0c9a34a.css
+  - staticfiles/final-study/css/study-calendar.07c717a9d373.css.gz
+  - apps/core/urls.py
+  - staticfiles/final-study/css/home.6d88c3e6e35b.css.gz
+  - staticfiles/core/navbar.0ee8b3a3f164.css.gz
+  - apps/accounts/tests.py
+  - staticfiles/final-study/js/course-list.f6e433f1b9fb.js.gz
+  - staticfiles/facebook/js/fbconnect.7274cde18d11.js.gz
+  - staticfiles/final-study/css/study-calendar.css.gz
+  - apps/accounts/forms.py
+  - static/final-study/css/home.css
+  - staticfiles/final-study/css/study-calendar.d1c52399f567.css
+  - staticfiles/final-study/css/study-calendar.f4e9877f5c9b.css
+  - apps/core/static/core/studytrack-theme.css
+  - staticfiles/facebook/js/fbconnect.7274cde18d11.js
 tests:
-  - apps/core/test_navigation.py
+  - apps/core/test_profile.py
   - apps/core/test_visual_theme.py
+  - tests/navbar_controller.test.js
+  - apps/core/test_navigation.py
 -->
 
 ---

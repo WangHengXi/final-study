@@ -15,3 +15,20 @@ class ProfileSignupForm(forms.Form):
             user=user,
             display_name=self.cleaned_data["display_name"],
         )
+
+
+class UserProfileForm(forms.ModelForm):
+    class Meta:
+        model = UserProfile
+        fields = ("display_name", "bio")
+        labels = {
+            "display_name": "顯示名稱／暱稱",
+            "bio": "自我介紹",
+        }
+        widgets = {
+            "bio": forms.Textarea(attrs={"rows": 5, "maxlength": 200}),
+        }
+
+
+class ThemePreferenceForm(forms.Form):
+    theme = forms.ChoiceField(choices=UserProfile.Theme.choices, widget=forms.RadioSelect)

@@ -4,13 +4,23 @@
 
     <div class="site-navbar__links">
       {% if user.is_authenticated %}
-        <details class="site-navbar__menu">
+        <details class="site-navbar__menu" data-navbar-disclosure>
           <summary aria-label="開啟備考選單">選單</summary>
           <div class="site-navbar__menu-panel">
             <a href="{% url 'core:overview' %}">備考 Overview</a>
             <a href="{% url 'learning:study-calendar' %}">行事曆</a>
             <a href="{% url 'learning:course-list' %}">我的課程</a>
             <span class="site-navbar__menu-soon">複習分析（即將推出）</span>
+          </div>
+        </details>
+        <details class="site-navbar__account" data-navbar-disclosure>
+          <summary aria-label="開啟帳號選單">
+            <span class="site-navbar__avatar" data-testid="account-avatar">{{ active_user_avatar_text }}</span>
+            <span class="site-navbar__account-name">{{ active_user_display_name }}</span>
+          </summary>
+          <div class="site-navbar__account-panel">
+            <a href="{% url 'core:profile' %}">我的個人頁</a>
+            <a href="{% url 'core:settings' %}">偏好設定</a>
             <form method="post" action="{% url 'account_logout' %}">
               {% csrf_token %}
               <button type="submit">登出</button>
