@@ -1,0 +1,29 @@
+.review-analytics { max-width: 68rem; padding-top: 3rem; padding-bottom: 4rem; }
+.review-analytics__back, .review-analytics__text-link { color: #756380; font-size: .9rem; font-weight: 800; text-decoration: none; }
+.review-analytics__back:hover, .review-analytics__text-link:hover { text-decoration: underline; }
+.review-analytics__header { max-width: 42rem; margin: 1.75rem 0 2rem; }
+.review-analytics__header h1 { margin: .35rem 0 .65rem; font-size: clamp(2rem, 5vw, 3rem); }
+.review-analytics__header p:last-child, .review-analytics__empty { color: #6f6777; line-height: 1.75; }
+.review-analytics__eyebrow { margin: 0; color: #82748e; font-size: .72rem; font-weight: 800; letter-spacing: .13em; }
+.review-analytics__section { margin-top: 1.25rem; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid #e4dfe8; border-radius: 1.25rem; background: #fff; }
+.review-analytics__section-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+.review-analytics__section-heading h2, .review-analytics__summary-grid h3 { margin: .35rem 0 0; font-size: 1.25rem; }
+.review-analytics__section-heading > span { color: #756380; font-size: .9rem; font-weight: 800; }
+.review-analytics__priority-list, .review-analytics__summary-list { display: grid; gap: .7rem; padding: 0; margin: 1.25rem 0; list-style: none; }
+.review-analytics__priority-list { counter-reset: priority; }
+.review-analytics__priority-list li { display: grid; grid-template-columns: auto 1fr; column-gap: .75rem; padding: .9rem 0; border-bottom: 1px solid #eeeaf1; }
+.review-analytics__priority-list li::before { counter-increment: priority; content: counter(priority); display: grid; width: 1.6rem; height: 1.6rem; place-items: center; grid-row: span 2; border-radius: 50%; background: #f0ecf4; color: #756380; font-size: .8rem; font-weight: 800; }
+.review-analytics__priority-list span, .review-analytics__summary-list span, .review-analytics__trend small { color: #6f6777; font-size: .85rem; }
+.review-analytics__action { display: inline-block; padding: .75rem 1.1rem; border-radius: 999px; text-decoration: none; }
+.review-analytics__trend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.review-analytics__trend > div { display: grid; gap: .25rem; padding: 1rem; border-radius: 1rem; background: #f8f6fa; }
+.review-analytics__trend strong { font-size: 1.6rem; }
+.review-analytics__trend-status { margin: 1rem 0 0; font-weight: 700; }
+.review-analytics__trend-status--improving { color: #4d6a52; }
+.review-analytics__trend-status--declining { color: #9a4f58; }
+.review-analytics__summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+.review-analytics__summary-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid #eeeaf1; }
+.review-analytics__summary-list li > div:first-child { display: grid; gap: .2rem; }
+.review-analytics__accuracy { display: grid; justify-items: end; gap: .2rem; white-space: nowrap; }
+.is-below-target { color: #9a4f58 !important; font-weight: 800; }
+@media (max-width: 640px) { .review-analytics__summary-grid, .review-analytics__trend { grid-template-columns: 1fr; gap: 1rem; } .review-analytics__section { border-radius: 1rem; } }

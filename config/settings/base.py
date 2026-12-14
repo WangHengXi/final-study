@@ -1,6 +1,8 @@
 import os
+from urllib.parse import urlparse
 
 from dotenv import load_dotenv
+from django.core.exceptions import ImproperlyConfigured
 
 """
 Django settings for config project.
@@ -55,10 +57,15 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.learning.apps.LearningConfig",
     "apps.accounts.apps.AccountsConfig",
+    "apps.social.apps.SocialConfig",
+    "django_celery_beat",
 ]
 
 SITE_ID = 1
-SOCIALACCOUNT_AUTO_SIGNUP = True
+SOCIALACCOUNT_AUTO_SIGNUP = False
+SOCIALACCOUNT_FORMS = {
+    "signup": "apps.accounts.social_forms.SocialProfileSignupForm",
+}
 SOCIALACCOUNT_QUERY_EMAIL = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
@@ -77,9 +84,11 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.core.middleware.SavedLocaleMiddleware",
     "allauth.account.middleware.AccountMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -88,7 +97,8 @@ AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
-ACCOUNT_EMAIL_VERIFICATION = "none"
+ACCOUNT_EMAIL_VERIFICATION = "mandatory"
+ACCOUNT_SIGNUP_FIELDS = ["username*", "email*", "password1*", "password2*"]
 
 LOGIN_REDIRECT_URL = "core:overview"
 LOGOUT_REDIRECT_URL = "learning:course-list"
@@ -156,6 +166,13 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = "zh-hant"
 
+LANGUAGES = [
+    ("zh-hant", "繁體中文"),
+    ("en", "English"),
+]
+
+LOCALE_PATHS = [BASE_DIR / "locale"]
+
 TIME_ZONE = "Asia/Taipei"
 
 
@@ -170,21 +187,104 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+PRIVATE_MEDIA_ROOT = BASE_DIR / "private-media"
 STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "OPTIONS": {
+            "location": MEDIA_ROOT,
+            "base_url": MEDIA_URL,
+        },
+    },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
+    "question_images": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "OPTIONS": {
+            "location": PRIVATE_MEDIA_ROOT / "question-images",
+        },
+    },
 }
+
+R2_MEDIA_ENABLED = os.environ.get("R2_MEDIA_ENABLED", "false").lower() == "true"
+
+if R2_MEDIA_ENABLED:
+    _r2_required_settings = {
+        "R2_ACCESS_KEY_ID": os.environ.get("R2_ACCESS_KEY_ID"),
+        "R2_SECRET_ACCESS_KEY": os.environ.get("R2_SECRET_ACCESS_KEY"),
+        "R2_BUCKET_NAME": os.environ.get("R2_BUCKET_NAME"),
+        "R2_ENDPOINT_URL": os.environ.get("R2_ENDPOINT_URL"),
+        "R2_PUBLIC_BASE_URL": os.environ.get("R2_PUBLIC_BASE_URL"),
+    }
+    _missing_r2_settings = [
+        name for name, value in _r2_required_settings.items() if not value
+    ]
+    if _missing_r2_settings:
+        raise ImproperlyConfigured(
+            "R2 media storage is enabled but missing: "
+            + ", ".join(_missing_r2_settings)
+        )
+
+    _question_image_r2_bucket_name = os.environ.get(
+        "QUESTION_IMAGE_R2_BUCKET_NAME"
+    )
+    if not _question_image_r2_bucket_name:
+        raise ImproperlyConfigured(
+            "R2 media storage is enabled but missing: QUESTION_IMAGE_R2_BUCKET_NAME"
+        )
+
+    _r2_endpoint = urlparse(_r2_required_settings["R2_ENDPOINT_URL"])
+    _r2_public_url = urlparse(_r2_required_settings["R2_PUBLIC_BASE_URL"])
+    if not all(
+        (
+            _r2_endpoint.scheme in {"http", "https"},
+            _r2_endpoint.netloc,
+            _r2_public_url.scheme in {"http", "https"},
+            _r2_public_url.netloc,
+        )
+    ):
+        raise ImproperlyConfigured(
+            "R2_ENDPOINT_URL and R2_PUBLIC_BASE_URL must be valid HTTP(S) URLs."
+        )
+
+    STORAGES["default"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "access_key": _r2_required_settings["R2_ACCESS_KEY_ID"],
+            "secret_key": _r2_required_settings["R2_SECRET_ACCESS_KEY"],
+            "bucket_name": _r2_required_settings["R2_BUCKET_NAME"],
+            "endpoint_url": _r2_required_settings["R2_ENDPOINT_URL"],
+            "custom_domain": _r2_public_url.netloc
+            + _r2_public_url.path.rstrip("/"),
+            "url_protocol": f"{_r2_public_url.scheme}:",
+            "querystring_auth": False,
+            "file_overwrite": False,
+        },
+    }
+    STORAGES["question_images"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "access_key": _r2_required_settings["R2_ACCESS_KEY_ID"],
+            "secret_key": _r2_required_settings["R2_SECRET_ACCESS_KEY"],
+            "bucket_name": _question_image_r2_bucket_name,
+            "endpoint_url": _r2_required_settings["R2_ENDPOINT_URL"],
+            "querystring_auth": True,
+            "file_overwrite": False,
+        },
+    }
 
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
-}
+RESEND_EMAIL_BACKEND = "apps.accounts.email_backend.ResendEmailBackend"
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
+RESEND_FROM_EMAIL = os.environ.get("RESEND_FROM_EMAIL", "")
+EMAIL_BACKEND = RESEND_EMAIL_BACKEND
+DEFAULT_FROM_EMAIL = RESEND_FROM_EMAIL
 ACCOUNT_SIGNUP_FORM_CLASS = "apps.accounts.forms.ProfileSignupForm"
 
 REDIS_HOST = os.getenv("REDIS_HOST", "127.0.0.1")

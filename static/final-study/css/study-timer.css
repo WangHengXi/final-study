@@ -1,0 +1,48 @@
+.study-timer { width: min(100% - 40px, 980px); margin: 0 auto; padding: 52px 0 80px; }
+.study-timer__header { max-width: 620px; margin-bottom: 28px; }
+.study-timer__eyebrow { margin: 0 0 7px; color: var(--primary); font-size: .72rem; font-weight: 800; letter-spacing: .16em; }
+.study-timer h1, .study-timer h2 { margin: 0; color: var(--text); letter-spacing: -.035em; }
+.study-timer h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.18; }
+.study-timer h2 { font-size: 1.35rem; }
+.study-timer__header > p:last-child, .study-timer__form-heading p, .study-timer__field small, .study-timer__mode, [data-timer-summary] { color: var(--text-muted); }
+.study-timer__header > p:last-child { margin: 12px 0 0; }
+.study-timer__form, .study-timer__active, .study-timer__empty, .study-time-review__summary, .study-time-review__courses { display: grid; gap: 25px; padding: clamp(24px, 4vw, 42px); border: 1px solid var(--border); border-radius: 20px; background: var(--surface); box-shadow: 0 14px 30px rgba(71, 56, 82, .07); }
+.study-timer__form-heading p { margin: 7px 0 0; }
+.study-timer__fields { display: grid; gap: 18px; }
+.study-timer__field { display: grid; gap: 7px; }
+.study-timer__field label { color: var(--text); font-size: .9rem; font-weight: 800; }
+.study-timer__field select, .study-timer__field input { width: 100%; min-height: 47px; padding: 0 13px; border: 1px solid var(--border); border-radius: 10px; font: inherit; }
+.study-timer__field small { font-size: .78rem; }
+.study-timer__field .errorlist { margin: 0; padding: 0; color: var(--error-text); font-size: .85rem; list-style: none; }
+.study-timer__pomodoro-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 18px; border: 1px solid var(--border); border-radius: 13px; background: var(--surface-subtle); }
+.study-timer__primary-action, .study-timer__actions button { border: 1px solid var(--primary); border-radius: 11px; padding: 13px 18px; background: var(--primary-surface); color: var(--text); cursor: pointer; font: inherit; font-weight: 800; }
+.study-timer__primary-action { width: 100%; min-height: 52px; }
+.study-timer__primary-action:hover, .study-timer__actions button:hover { background: var(--primary-surface-hover); }
+.study-timer__active { justify-items: center; text-align: center; }
+.study-timer__active-meta { display: grid; gap: 5px; }
+.study-timer__course, .study-timer__mode { margin: 0; }
+.study-timer__course { font-size: 1.18rem; font-weight: 800; }
+.study-timer__clock { display: block; color: var(--text); font-size: clamp(3.5rem, 12vw, 6.6rem); font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -.06em; line-height: 1; }
+[data-timer-summary] { margin: -12px 0 0; }
+.study-timer__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+.study-timer__discard { background: transparent !important; color: var(--text) !important; border-color: var(--border) !important; }
+.study-timer__notices { margin: 0 0 20px; }
+.study-timer__notice { margin: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-subtle); color: var(--text); }
+.study-timer__notice a, .study-timer__secondary-link { color: var(--primary); font-weight: 800; }
+.study-timer__empty { max-width: 620px; }
+.study-timer__empty p { margin: -12px 0 0; color: var(--text-muted); }
+.study-timer__link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.study-time-review { display: grid; gap: 22px; }
+.study-time-review__month { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.study-time-review__month label { color: var(--text); font-weight: 800; }
+.study-time-review__month input, .study-time-review__month button { min-height: 44px; border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; font: inherit; }
+.study-time-review__month button { border-color: var(--primary); background: var(--primary-surface); color: var(--text); cursor: pointer; font-weight: 800; }
+.study-time-review__summary { justify-items: center; text-align: center; gap: 8px; }
+.study-time-review__summary p, .study-time-review__summary span { margin: 0; color: var(--text-muted); }
+.study-time-review__summary strong { color: var(--text); font-size: clamp(2rem, 7vw, 4rem); letter-spacing: -.05em; }
+.study-time-review__courses { gap: 16px; }
+.study-time-review__courses h2 { font-size: 1.25rem; }
+.study-time-review__courses ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.study-time-review__courses li { display: flex; justify-content: space-between; gap: 18px; padding: 14px; border-radius: 12px; background: var(--surface-subtle); color: var(--text); }
+.study-time-review__empty { display: block !important; color: var(--text-muted) !important; }
+@media (max-width: 560px) { .study-timer { width: min(100% - 28px, 980px); padding-top: 32px; } .study-timer__pomodoro-fields { grid-template-columns: 1fr; } .study-timer__actions { width: 100%; } .study-timer__actions form, .study-timer__actions button { width: 100%; } }

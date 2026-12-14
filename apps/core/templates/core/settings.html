@@ -1,6 +1,7 @@
 {% extends "core/base.html" %}
+{% load i18n %}
 
-{% block title %}偏好設定｜StudyTrack{% endblock %}
+{% block title %}{% translate "偏好設定" %}｜StudyTrack{% endblock %}
 
 {% block body_class %}profile-page{% endblock %}
 
@@ -8,14 +9,14 @@
   <main class="settings-shell" aria-labelledby="settings-title">
     <header class="settings-header">
       <p class="profile-eyebrow">PREFERENCES</p>
-      <h1 id="settings-title">偏好設定</h1>
-      <p>調整屬於你的 StudyTrack 介面氛圍。</p>
+      <h1 id="settings-title">{% translate "偏好設定" %}</h1>
+      <p>{% translate "調整屬於你的 StudyTrack 介面氛圍。" %}</p>
     </header>
 
     <section class="settings-section" aria-labelledby="theme-title">
       <div>
-        <h2 id="theme-title">介面主題色</h2>
-        <p>主題會套用至全站的一般介面色彩，不影響任務分類顏色。</p>
+        <h2 id="theme-title">{% translate "介面主題色" %}</h2>
+        <p>{% translate "主題會套用至全站的一般介面色彩，不影響任務分類顏色。" %}</p>
       </div>
       <form method="post" class="theme-form">
         {% csrf_token %}
@@ -29,14 +30,20 @@
             </label>
           {% endfor %}
         </div>
-        <button class="settings-save" type="submit">儲存主題</button>
+        <button class="settings-save" type="submit">{% translate "儲存主題" %}</button>
       </form>
     </section>
 
     <section class="settings-section settings-language" aria-labelledby="language-title">
-      <h2 id="language-title">語言</h2>
-      <p class="settings-language__current">繁體中文（目前僅支援）</p>
-      <p>更多語言即將推出</p>
+      <h2 id="language-title">{% translate "語言" %}</h2>
+      <form method="post" class="theme-form">
+        {% csrf_token %}
+        {% if language_form.language.errors %}<p class="profile-form__error">{{ language_form.language.errors.0 }}</p>{% endif %}
+        {% for radio in language_form.language %}
+          <label class="settings-language__choice">{{ radio.tag }} {{ radio.choice_label }}</label>
+        {% endfor %}
+        <button class="settings-save" type="submit">{% translate "儲存語言" %}</button>
+      </form>
     </section>
   </main>
 {% endblock %}

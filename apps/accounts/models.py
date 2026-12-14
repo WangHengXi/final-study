@@ -1,8 +1,20 @@
+from pathlib import Path
+from uuid import uuid4
+
 from django.conf import settings
 from django.db import models
 
 
+def profile_avatar_upload_path(instance, filename):
+    suffix = Path(filename).suffix.lower()
+    return f"profile-avatars/{instance.user_id}/{uuid4().hex}{suffix}"
+
+
 class UserProfile(models.Model):
+    class Language(models.TextChoices):
+        TRADITIONAL_CHINESE = "zh-hant", "繁體中文"
+        ENGLISH = "en", "English"
+
     class Theme(models.TextChoices):
         LAVENDER = "lavender", "薰衣草紫"
         SAGE = "sage", "鼠尾草綠"
@@ -28,11 +40,22 @@ class UserProfile(models.Model):
         blank=True,
         verbose_name="自我介紹",
     )
+    avatar = models.ImageField(
+        upload_to=profile_avatar_upload_path,
+        blank=True,
+        verbose_name="個人頭像",
+    )
     theme = models.CharField(
         max_length=20,
         choices=Theme.choices,
         default=Theme.LAVENDER,
         verbose_name="介面主題",
+    )
+    language = models.CharField(
+        max_length=7,
+        choices=Language.choices,
+        default=Language.TRADITIONAL_CHINESE,
+        verbose_name="介面語言",
     )
 
     class Meta:

@@ -1,0 +1,109 @@
+name: final-study-presentation
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    env_file:
+      - .env.presentation
+    volumes:
+      - presentation-postgres-data:/var/lib/postgresql/data
+      - presentation-postgres-backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    env_file:
+      - .env.presentation
+    command: >-
+      sh -c 'redis-server --appendonly yes --requirepass "$${REDIS_PASSWORD}"'
+    volumes:
+      - presentation-redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --no-auth-warning -a \"$${REDIS_PASSWORD}\" ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  init:
+    build: .
+    env_file:
+      - .env
+      - .env.presentation
+    command: >-
+      sh -c 'python manage.py migrate --noinput &&
+      python manage.py collectstatic --noinput'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - presentation-static-data:/app/staticfiles
+
+  web:
+    build: .
+    env_file:
+      - .env
+      - .env.presentation
+    command: >-
+      gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2
+      --access-logfile - --error-logfile -
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - presentation-static-data:/app/staticfiles:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          python -c "from urllib.request import Request, urlopen;
+          response = urlopen(Request('http://127.0.0.1:8000/', headers={'Host': 'test.studytrack.fun', 'X-Forwarded-Proto': 'https'}), timeout=3);
+          assert response.status == 200"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.2.0
+    command: tunnel --no-autoupdate run --token-file /run/secrets/cloudflared_tunnel_token
+    secrets:
+      - cloudflared_tunnel_token
+    depends_on:
+      web:
+        condition: service_healthy
+
+  sqlite-import:
+    build: .
+    profiles: ["import"]
+    env_file:
+      - .env
+      - .env.presentation
+    command: /app/scripts/import_sqlite_to_postgres.sh
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    volumes:
+      - .:/source:ro
+      - presentation-postgres-backups:/backups
+      - presentation-sqlite-transfer:/transfer
+
+volumes:
+  presentation-postgres-data:
+  presentation-postgres-backups:
+  presentation-redis-data:
+  presentation-sqlite-transfer:
+  presentation-static-data:
+
+secrets:
+  cloudflared_tunnel_token:
+    environment: CLOUDFLARE_TUNNEL_TOKEN

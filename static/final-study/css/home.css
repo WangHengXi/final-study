@@ -66,6 +66,7 @@ h1 { max-width:570px; margin:15px 0 21px; font-family:Georgia,"Times New Roman",
 .dashboard-page { background:var(--theme-page-bg); }
 .dashboard { width:min(1200px,calc(100% - 48px)); padding:52px 0 76px; }
 .dashboard-grid--desktop { grid-template-columns:minmax(0,58fr) minmax(0,42fr); gap:24px; }
+.dashboard-column--daily { display:grid; align-content:start; gap:24px; }
 .dashboard-card { border-color:var(--theme-border); border-radius:20px; background:var(--surface); box-shadow:0 10px 28px rgba(71,56,82,.06); padding:30px; }
 .dashboard-card__header { border-bottom-color:var(--theme-border); padding-bottom:16px; }
 .dashboard-card h2 { font-size:1.32rem; }.dashboard-header__add { border:0; border-radius:12px; background:var(--theme-accent); color:var(--text); }.dashboard-header__add:hover { background:var(--theme-soft); }

@@ -8,109 +8,357 @@ Account profile settings provide authenticated StudyTrack users with a private p
 
 ### Requirement: Private self profile
 
-The system SHALL provide an authenticated self-profile route at `/profile/` that renders only the requesting user's profile. The page SHALL render a circular text avatar derived from the first character of `display_name`, or `username` when `display_name` is empty; the resolved display name, `username`, and a non-empty `bio`; an edit-profile link; and this privacy notice: `你的課程、錯題、行事曆與待辦事項皆為私人，其他使用者無法查看。` The page SHALL NOT render courses, chapters, questions, calendar data, tasks, today plans, weekly plans, progress, or learning statistics.
+The system SHALL provide an authenticated self-profile route at `/profile/` that renders only the requesting user's profile. The page SHALL render a circular avatar at its existing avatar position: when the requesting user's UserProfile has a usable saved avatar, it SHALL render that image with circular `object-fit: cover` presentation; otherwise it SHALL render text derived from the first character of `display_name`, or `username` when `display_name` is empty. The page SHALL render the resolved display name, the account name as `@username`, and a non-empty `bio`; an edit-profile link; and this privacy notice: `你的課程、錯題、行事曆與待辦事項皆為私人，其他使用者無法查看。` The page SHALL label the user-facing names as `顯示名稱` and `帳號名稱` where labels are present. The page SHALL NOT render courses, chapters, questions, calendar data, tasks, today plans, weekly plans, progress, or learning statistics.
 
 #### Scenario: A user views their self profile
 
-- **GIVEN** an authenticated user has display name `小林`, username `lin`, and bio `準備研究所考試`
+- **GIVEN** an authenticated user has display name `小林`, username `lin`, bio `準備研究所考試`, and a saved avatar
 - **WHEN** the user requests `/profile/`
-- **THEN** the response renders `小` as the text avatar, `小林`, `lin`, the bio, the privacy notice, and a link to `/profile/edit/`
+- **THEN** the response renders the saved avatar as the circular profile avatar, `小林`, `@lin`, the bio, the privacy notice, and a link to `/profile/edit/`
 - **AND** the response does not render the user's study records or learning statistics.
 
-#### Scenario: A user without a display name or bio views their self profile
+#### Scenario: A user without a display name, bio, or avatar views their self profile
 
-- **GIVEN** an authenticated user has username `lin` with an empty display name and empty bio
+- **GIVEN** an authenticated user has username `lin` with an empty display name, empty bio, and no avatar
 - **WHEN** the user requests `/profile/`
 - **THEN** the response renders `l` as the text avatar and `lin` as the resolved display name
 - **AND** the response omits the bio content area rather than rendering an empty bio block.
 
 
 <!-- @trace
-source: account-profile-settings
-updated: 2026-11-27
+source: google-profile-onboarding
+updated: 2026-12-13
 code:
-  - staticfiles/final-study/css/home.70d5095283a4.css.gz
-  - staticfiles/final-study/css/study-calendar.ace1e748b3f7.css
-  - config/settings/dev.py
-  - staticfiles/facebook/js/fbconnect.js.gz
-  - apps/core/static/core/navbar.css
-  - staticfiles/final-study/js/course-list.f6e433f1b9fb.js
-  - apps/accounts/models.py
-  - staticfiles/final-study/css/study-calendar.f4e9877f5c9b.css.gz
-  - staticfiles/final-study/css/study-calendar.07c717a9d373.css
-  - apps/core/tests.py
-  - apps/core/context_processors.py
-  - staticfiles/core/studytrack-theme.13dbf3fcf9b6.css.gz
-  - apps/accounts/tests.py
-  - apps/accounts/migrations/0002_userprofile_bio_userprofile_theme.py
-  - staticfiles/final-study/css/home.70d5095283a4.css
-  - staticfiles/final-study/css/study-calendar.ace1e748b3f7.css.gz
-  - staticfiles/final-study/css/study-calendar.css
-  - apps/core/urls.py
-  - staticfiles/core/navbar.css.gz
-  - apps/core/templates/core/includes/navbar.html
-  - staticfiles/facebook/js/fbconnect.js
-  - apps/core/static/core/studytrack-theme.css
-  - .env.example
-  - apps/core/templates/core/settings.html
-  - staticfiles/final-study/css/home.5717c0c9a34a.css.gz
-  - staticfiles/facebook/js/fbconnect.7274cde18d11.js.gz
-  - staticfiles/facebook/js/fbconnect.7274cde18d11.js
-  - staticfiles/final-study/css/home.css
-  - staticfiles/final-study/css/home.ecd173c0dd65.css.gz
-  - staticfiles/final-study/css/study-calendar.css.gz
-  - staticfiles/final-study/css/study-calendar.d1c52399f567.css.gz
-  - staticfiles/core/studytrack-theme.13dbf3fcf9b6.css
-  - staticfiles/final-study/css/home.css.gz
-  - staticfiles/final-study/css/home.6d88c3e6e35b.css.gz
-  - staticfiles/final-study/css/course-list.665fc8c21769.css.gz
-  - staticfiles/core/studytrack-theme.css.gz
-  - staticfiles/final-study/js/course-list.js
-  - staticfiles/final-study/css/course-list.css
-  - staticfiles/final-study/css/home.6d88c3e6e35b.css
-  - staticfiles/final-study/css/course-list.css.gz
-  - staticfiles/final-study/css/home.ecd173c0dd65.css
-  - apps/core/templates/core/profile_edit.html
-  - staticfiles/final-study/css/study-calendar.07c717a9d373.css.gz
-  - staticfiles/final-study/js/course-list.f6e433f1b9fb.js.gz
+  - docker-compose.yml
+  - staticfiles/core/navbar.476a11706574.js
+  - apps/social/templates/social/buddy_activity.html
+  - staticfiles/admin/css/widgets.css
+  - staticfiles/core/navbar.bb3ede49cf4d.css.gz
+  - uv.lock
+  - staticfiles/final-study/js/study-calendar.5856265eed60.js
   - config/settings/base.py
-  - staticfiles/staticfiles.json
-  - staticfiles/final-study/css/study-calendar.d1c52399f567.css
-  - staticfiles/final-study/css/home.03d85e45020a.css.gz
-  - apps/accounts/admin.py
-  - staticfiles/final-study/css/course-list.665fc8c21769.css
-  - apps/core/views.py
-  - apps/accounts/forms.py
-  - staticfiles/final-study/css/home.03d85e45020a.css
-  - staticfiles/core/studytrack-theme.css
-  - staticfiles/core/studytrack-theme.1548516580d0.css
-  - staticfiles/final-study/css/study-calendar.f4e9877f5c9b.css
-  - staticfiles/core/navbar.0ee8b3a3f164.css.gz
-  - apps/core/templates/core/base.html
-  - staticfiles/core/navbar.0ee8b3a3f164.css
-  - staticfiles/core/navbar.css
-  - apps/core/templates/core/profile.html
+  - staticfiles/admin/js/inlines.89b3c627c5dc.js
+  - staticfiles/admin/img/icon-deletelink.d730f4e28cce.svg
+  - staticfiles/admin/js/core.7e257fdf56dc.js
+  - staticfiles/admin/js/calendar.1ba287b592e8.js.gz
+  - apps/social/apps.py
+  - staticfiles/admin/css/forms.ed9e8bcc72ea.css
+  - staticfiles/admin/js/SelectFilter2.js.gz
+  - templates/account/email/email_confirmation_signup_message.txt
+  - staticfiles/final-study/css/study-calendar.07c717a9d373.css.gz
+  - staticfiles/social/study_buddies.33d981008047.css
   - staticfiles/core/studytrack-theme.1548516580d0.css.gz
+  - staticfiles/final-study/css/study-calendar.css
+  - staticfiles/final-study/css/review-analytics.css.gz
+  - apps/learning/tests.py
+  - staticfiles/admin/js/nav_sidebar.js.gz
+  - staticfiles/admin/js/nav_sidebar.3b9190d420b1.js
+  - staticfiles/admin/js/popup_response.js.gz
+  - staticfiles/facebook/js/fbconnect.js.gz
+  - staticfiles/admin/js/nav_sidebar.js
+  - staticfiles/admin/js/theme.js
+  - staticfiles/core/studytrack-theme.css
+  - staticfiles/admin/css/responsive_rtl.2429bcdc43db.css
+  - apps/learning/templates/learning/course_detail.html
+  - staticfiles/admin/js/jquery.init.b7781a0897fc.js
+  - staticfiles/admin/js/popup_response.js
+  - apps/social/migrations/0001_initial.py
+  - Dockerfile
+  - apps/learning/models.py
+  - docs/presentation-compose.md
+  - apps/learning/admin.py
+  - scripts/import_sqlite_to_postgres.sh
+  - staticfiles/final-study/css/course-list.css.gz
+  - scripts/ensure_presentation_env.sh
+  - staticfiles/core/navbar.47270de3b015.css
+  - staticfiles/admin/js/actions.js
+  - apps/core/tests.py
+  - test_email_otp.py
+  - staticfiles/admin/js/prepopulate_init.js
+  - staticfiles/admin/css/nav_sidebar.dd925738f4cc.css
+  - apps/accounts/migrations/0003_userprofile_avatar.py
+  - staticfiles/core/navbar.js.gz
+  - apps/learning/templates/learning/question_form.html
+  - staticfiles/admin/css/autocomplete.css.gz
+  - staticfiles/final-study/css/home.397e936b1d05.css
+  - default_3.sqlite3
+  - staticfiles/admin/js/prepopulate_init.6cac7f3105b8.js
+  - staticfiles/final-study/css/study-calendar.07c717a9d373.css
+  - staticfiles/admin/img/icon-deletelink.svg
+  - staticfiles/admin/js/admin/RelatedObjectLookups.ed6240809a40.js.gz
+  - staticfiles/admin/js/prepopulate.js.gz
+  - staticfiles/core/navbar.b3d2e1ac1757.css
+  - staticfiles/core/navbar.css
+  - .env.example
+  - apps/learning/templates/learning/study_calendar.html
+  - static/final-study/js/course-list.js
+  - staticfiles/admin/css/nav_sidebar.css
+  - staticfiles/admin/js/calendar.js.gz
+  - staticfiles/admin/js/core.7e257fdf56dc.js.gz
+  - staticfiles/admin/js/SelectBox.js
+  - staticfiles/final-study/css/home.css
+  - staticfiles/core/navbar.0ee8b3a3f164.css.gz
+  - apps/accounts/tests.py
+  - apps/core/templates/core/profile_edit.html
+  - staticfiles/final-study/css/home.6d88c3e6e35b.css.gz
+  - staticfiles/admin/css/responsive.ea11f463f024.css
+  - templates/socialaccount/signup.html
+  - apps/social/services.py
+  - staticfiles/core/navbar.b3d2e1ac1757.css.gz
+  - staticfiles/admin/js/filters.0e360b7a9f80.js
+  - staticfiles/admin/css/dark_mode.a364bd93cdcc.css
+  - staticfiles/core/studytrack-theme.css.gz
+  - apps/core/templates/core/includes/navbar.html
+  - staticfiles/final-study/css/study-calendar.66e0fd126c3e.css
+  - staticfiles/admin/js/cancel.js
+  - staticfiles/final-study/css/study-calendar.ace1e748b3f7.css
+  - apps/social/models.py
+  - staticfiles/final-study/js/course-list.f6e433f1b9fb.js
+  - staticfiles/admin/css/login.a3b47c458e5d.css.gz
+  - staticfiles/admin/js/admin/DateTimeShortcuts.5a6d4ad12024.js.gz
+  - staticfiles/admin/js/filters.js.gz
+  - apps/social/migrations/__init__.py
+  - apps/social/migrations/0003_studybuddyvisit.py
+  - staticfiles/admin/js/cancel.js.gz
+  - staticfiles/admin/js/filters.0e360b7a9f80.js.gz
+  - staticfiles/admin/css/nav_sidebar.css.gz
+  - apps/social/urls.py
+  - staticfiles/social/study_buddies.33d981008047.css.gz
+  - staticfiles/core/navbar.54449e5502a8.css.gz
+  - staticfiles/admin/css/dark_mode.css
+  - staticfiles/final-study/css/home.70d5095283a4.css.gz
+  - apps/accounts/email_backend.py
+  - apps/learning/storage.py
+  - staticfiles/core/navbar.54449e5502a8.css
+  - staticfiles/core/navbar.f40942726a84.css.gz
+  - staticfiles/final-study/js/course-list.js
+  - staticfiles/staticfiles.json
+  - staticfiles/admin/css/dark_mode.css.gz
+  - apps/core/templates/core/dashboard.html
+  - apps/learning/signals.py
+  - staticfiles/admin/css/autocomplete.d24f10bdee41.css.gz
+  - staticfiles/admin/js/SelectFilter2.6f887636b8dc.js.gz
+  - apps/social/tests.py
+  - media/profile-avatars/1/38b8d671924b4de498547ab636e6026a.jpg
+  - staticfiles/admin/css/base.css.gz
+  - staticfiles/admin/css/unusable_password_field.css.gz
+  - staticfiles/admin/js/theme.js.gz
+  - staticfiles/core/navbar.f40942726a84.css
+  - default_1.sqlite3
+  - staticfiles/admin/js/urlify.js.gz
+  - staticfiles/admin/js/admin/RelatedObjectLookups.js
+  - staticfiles/final-study/css/course-list.5f9c6075e014.css.gz
+  - staticfiles/final-study/css/home.03d85e45020a.css.gz
+  - staticfiles/final-study/css/study-calendar.78db25b59422.css.gz
+  - staticfiles/final-study/js/study-calendar.10b4bad0ace0.js
+  - staticfiles/final-study/js/course-list.65a6fa3260f1.js
+  - apps/social/templates/social/study_buddies.html
+  - apps/accounts/forms.py
+  - apps/learning/templates/learning/course_list.html
+  - compose.presentation.yml
+  - staticfiles/admin/css/base.428a30193bdc.css
+  - .dockerignore
+  - staticfiles/admin/js/jquery.init.js
+  - staticfiles/core/studytrack-theme.a05ee7da02a5.css
+  - staticfiles/final-study/css/study-calendar.d1c52399f567.css.gz
+  - staticfiles/final-study/css/course-list.css
+  - staticfiles/admin/css/forms.css.gz
+  - apps/core/static/core/navbar.css
+  - staticfiles/admin/js/nav_sidebar.3b9190d420b1.js.gz
+  - staticfiles/admin/js/core.js
+  - staticfiles/admin/js/autocomplete.01591ab27be7.js.gz
+  - staticfiles/admin/js/prepopulate.bd2361dfd64d.js
+  - staticfiles/admin/js/SelectFilter2.js
+  - apps/core/context_processors.py
+  - staticfiles/admin/css/changelists.dc127cbae4a6.css
+  - staticfiles/core/navbar.js
+  - staticfiles/facebook/js/fbconnect.7274cde18d11.js
+  - staticfiles/final-study/css/course-list.5f9c6075e014.css
+  - apps/learning/templates/learning/course_delete_confirm.html
+  - staticfiles/admin/js/admin/DateTimeShortcuts.js.gz
+  - staticfiles/admin/js/change_form.js.gz
+  - apps/accounts/models.py
+  - staticfiles/admin/css/responsive.css
+  - staticfiles/admin/js/prepopulate.bd2361dfd64d.js.gz
+  - staticfiles/core/studytrack-theme.13dbf3fcf9b6.css
+  - staticfiles/core/navbar.css.gz
+  - staticfiles/final-study/css/home.03d85e45020a.css
+  - staticfiles/admin/js/inlines.js.gz
   - staticfiles/final-study/css/home.5717c0c9a34a.css
-  - static/final-study/css/home.css
+  - apps/social/views.py
+  - staticfiles/admin/js/admin/RelatedObjectLookups.js.gz
+  - staticfiles/final-study/css/study-calendar.5c4922a01b4d.css
+  - apps/learning/analytics.py
+  - staticfiles/core/navbar.476a11706574.js.gz
+  - staticfiles/final-study/js/study-calendar.10b4bad0ace0.js.gz
+  - apps/learning/templates/learning/attempt_form.html
+  - staticfiles/final-study/js/study-calendar.js
+  - staticfiles/final-study/css/review-analytics.css
+  - staticfiles/final-study/css/home.ecd173c0dd65.css.gz
+  - staticfiles/admin/js/filters.js
+  - staticfiles/admin/js/inlines.js
+  - staticfiles/admin/js/theme.91cf832f559e.js.gz
+  - staticfiles/social/study_buddies.css.gz
+  - staticfiles/admin/css/rtl.css
+  - staticfiles/admin/js/cancel.ecc4c5ca7b32.js
+  - staticfiles/final-study/css/study-calendar.d1c52399f567.css
+  - staticfiles/final-study/js/course-list.65a6fa3260f1.js.gz
+  - staticfiles/final-study/js/study-calendar.js.gz
+  - staticfiles/admin/css/widgets.css.gz
+  - templates/account/email/email_confirmation_signup_subject.txt
+  - staticfiles/admin/css/rtl.5958ec60a803.css
+  - staticfiles/final-study/css/home.397e936b1d05.css.gz
+  - staticfiles/admin/js/change_form.9d8ca4f96b75.js
+  - apps/learning/forms.py
+  - staticfiles/admin/js/prepopulate.js
+  - staticfiles/admin/css/changelists.css.gz
+  - staticfiles/admin/js/calendar.1ba287b592e8.js
+  - staticfiles/admin/js/actions.fbd0e65a8a72.js
+  - staticfiles/admin/css/unusable_password_field.b433f2a95fba.css
+  - staticfiles/admin/css/rtl.5958ec60a803.css.gz
+  - staticfiles/admin/js/popup_response.96190d343c22.js.gz
+  - staticfiles/admin/js/cancel.ecc4c5ca7b32.js.gz
+  - staticfiles/admin/css/dashboard.e90f2068217b.css.gz
+  - staticfiles/admin/js/SelectBox.js.gz
+  - staticfiles/admin/css/forms.css
+  - staticfiles/admin/js/autocomplete.js
+  - staticfiles/admin/js/calendar.js
+  - staticfiles/core/studytrack-theme.1548516580d0.css
+  - staticfiles/final-study/css/home.70d5095283a4.css
+  - staticfiles/final-study/css/home.ecd173c0dd65.css
+  - staticfiles/final-study/css/study-calendar.5c4922a01b4d.css.gz
+  - staticfiles/admin/css/autocomplete.css
+  - staticfiles/admin/css/login.css.gz
+  - staticfiles/admin/js/jquery.init.js.gz
+  - staticfiles/admin/css/responsive_rtl.2429bcdc43db.css.gz
+  - staticfiles/final-study/css/study-calendar.66e0fd126c3e.css.gz
+  - staticfiles/final-study/js/course-list.f6e433f1b9fb.js.gz
+  - staticfiles/admin/css/base.css
+  - staticfiles/admin/js/admin/DateTimeShortcuts.5a6d4ad12024.js
+  - staticfiles/core/studytrack-theme.13dbf3fcf9b6.css.gz
+  - staticfiles/facebook/js/fbconnect.7274cde18d11.js.gz
+  - staticfiles/admin/js/autocomplete.01591ab27be7.js
+  - staticfiles/admin/js/SelectFilter2.6f887636b8dc.js
+  - default_4.sqlite3
+  - apps/learning/review.py
+  - staticfiles/admin/css/base.428a30193bdc.css.gz
+  - staticfiles/admin/js/theme.91cf832f559e.js
+  - staticfiles/final-study/css/course-list.665fc8c21769.css.gz
+  - staticfiles/admin/css/responsive_rtl.css.gz
+  - apps/core/templates/core/profile.html
+  - staticfiles/final-study/css/study-calendar.css.gz
+  - config/urls.py
+  - apps/learning/urls.py
+  - staticfiles/admin/css/rtl.css.gz
+  - test_email_text.py
+  - staticfiles/admin/css/login.a3b47c458e5d.css
+  - staticfiles/social/study_buddies.css
+  - staticfiles/admin/css/forms.ed9e8bcc72ea.css.gz
+  - staticfiles/admin/js/change_form.9d8ca4f96b75.js.gz
+  - staticfiles/admin/js/change_form.js
+  - staticfiles/core/studytrack-theme.a05ee7da02a5.css.gz
+  - staticfiles/final-study/css/home.6d88c3e6e35b.css
+  - staticfiles/admin/js/admin/DateTimeShortcuts.js
+  - staticfiles/final-study/css/review-analytics.ddfacf9dd5a9.css
+  - staticfiles/final-study/css/study-calendar.ace1e748b3f7.css.gz
+  - templates/account/verification_sent.html
+  - staticfiles/admin/css/changelists.css
+  - staticfiles/admin/js/urlify.ae970a820212.js.gz
+  - staticfiles/final-study/css/course-list.665fc8c21769.css
+  - apps/learning/templates/learning/question_detail.html
+  - static/final-study/css/review-analytics.css
+  - staticfiles/admin/js/jquery.init.b7781a0897fc.js.gz
+  - README.md
+  - staticfiles/admin/css/widgets.2bfb0f4bb90a.css.gz
+  - staticfiles/admin/js/inlines.89b3c627c5dc.js.gz
+  - apps/social/migrations/0002_studybuddyactivity.py
+  - staticfiles/admin/css/unusable_password_field.css
+  - staticfiles/final-study/css/home.5717c0c9a34a.css.gz
+  - staticfiles/admin/js/popup_response.96190d343c22.js
+  - staticfiles/admin/js/prepopulate_init.js.gz
+  - staticfiles/final-study/js/study-calendar.5856265eed60.js.gz
+  - staticfiles/facebook/js/fbconnect.js
+  - staticfiles/admin/js/admin/RelatedObjectLookups.ed6240809a40.js
+  - staticfiles/core/navbar.0ee8b3a3f164.css
+  - static/final-study/css/study-calendar.css
+  - staticfiles/admin/js/SelectBox.7d3ce5a98007.js
+  - apps/accounts/social_forms.py
+  - staticfiles/admin/img/icon-deletelink.svg.gz
+  - apps/learning/views.py
+  - staticfiles/admin/css/widgets.2bfb0f4bb90a.css
+  - staticfiles/admin/js/urlify.js
+  - apps/learning/templates/learning/review.html
+  - default_2.sqlite3
+  - staticfiles/admin/css/changelists.dc127cbae4a6.css.gz
+  - staticfiles/final-study/css/study-calendar.f4e9877f5c9b.css
+  - staticfiles/admin/css/nav_sidebar.dd925738f4cc.css.gz
+  - staticfiles/admin/js/prepopulate_init.6cac7f3105b8.js.gz
+  - staticfiles/final-study/css/study-calendar.f4e9877f5c9b.css.gz
+  - staticfiles/admin/js/SelectBox.7d3ce5a98007.js.gz
+  - staticfiles/admin/js/autocomplete.js.gz
+  - static/final-study/css/course-list.css
+  - staticfiles/final-study/css/home.css.gz
+  - apps/core/views.py
+  - staticfiles/admin/css/responsive_rtl.css
+  - templates/account/email_confirm.html
+  - staticfiles/admin/js/core.js.gz
+  - staticfiles/admin/css/dark_mode.a364bd93cdcc.css.gz
+  - staticfiles/admin/css/dashboard.css
+  - staticfiles/admin/img/icon-deletelink.d730f4e28cce.svg.gz
+  - config/settings/prod.py
+  - staticfiles/admin/js/urlify.ae970a820212.js
+  - staticfiles/core/navbar.bb3ede49cf4d.css
+  - staticfiles/core/navbar.47270de3b015.css.gz
+  - static/final-study/js/study-calendar.js
+  - apps/social/__init__.py
+  - pyproject.toml
   - staticfiles/final-study/js/course-list.js.gz
+  - staticfiles/final-study/css/review-analytics.ddfacf9dd5a9.css.gz
+  - staticfiles/final-study/css/study-calendar.78db25b59422.css
+  - staticfiles/admin/js/actions.fbd0e65a8a72.js.gz
+  - apps/learning/templates/learning/review_analytics.html
+  - staticfiles/admin/css/autocomplete.d24f10bdee41.css
+  - staticfiles/admin/css/responsive.css.gz
+  - apps/learning/apps.py
+  - templates/account/email/email_confirmation_signup_message.html
+  - config/settings/dev.py
+  - staticfiles/admin/css/dashboard.css.gz
+  - staticfiles/admin/css/dashboard.e90f2068217b.css
+  - staticfiles/admin/js/actions.js.gz
+  - staticfiles/admin/css/unusable_password_field.b433f2a95fba.css.gz
+  - apps/social/static/social/study_buddies.css
+  - staticfiles/admin/css/login.css
+  - apps/learning/migrations/0009_alter_question_title_questionimage_attempt.py
+  - staticfiles/admin/css/responsive.ea11f463f024.css.gz
 tests:
-  - apps/core/test_profile.py
-  - apps/core/test_navigation.py
   - apps/core/test_visual_theme.py
+  - apps/core/test_static_assets.py
+  - apps/social/test_views.py
+  - apps/core/test_media_settings.py
+  - apps/core/test_profile.py
+  - tests/study_calendar_controller.test.js
+  - apps/accounts/test_email_delivery.py
+  - apps/core/test_navigation.py
 -->
 
 ---
 ### Requirement: Private profile editing
 
-The system SHALL provide an authenticated route at `/profile/edit/` where the requesting user can update only `display_name` and optional `bio`. The system SHALL reject a `bio` longer than 200 characters, preserve submitted valid values, and redirect a successful update to `/profile/`.
+The system SHALL provide an authenticated route at `/profile/edit/` where the requesting user can update their required unique account name, required display name, optional `bio`, and optional avatar. The form SHALL label the account-name field `帳號名稱` and the display-name field `顯示名稱`; it SHALL store the account name in the requesting user's `username` without the `@` prefix and store the display name in `UserProfile.display_name`. The form SHALL use multipart encoding and render the current avatar preview above the name, bio, and avatar fields. The system SHALL reject an account name that is blank, violates the application's existing username validation, or belongs to another user; it SHALL preserve submitted valid values and display an account-name field error without saving any profile or account changes. The system SHALL reject a `bio` longer than 200 characters, preserve submitted valid values, and redirect a successful update to `/profile/`. The form SHALL offer upload when no avatar exists, replacement when an avatar exists, and an explicit removal control when an avatar exists.
 
-#### Scenario: A user saves profile changes
+#### Scenario: A user saves profile changes and an avatar
 
 - **GIVEN** an authenticated user opens `/profile/edit/`
-- **WHEN** the user submits a display name and an optional bio of 200 or fewer characters
-- **THEN** the system saves those values for that user's UserProfile
-- **AND** the response redirects to `/profile/` where the updated values render.
+- **WHEN** the user submits available account name `lin-study`, display name `小林`, an optional bio of 200 or fewer characters, and a valid avatar
+- **THEN** the system saves `lin-study` as that user's username and saves the display name, bio, and avatar for that user's UserProfile
+- **AND** the response redirects to `/profile/` where the updated values and avatar render.
+
+#### Scenario: A user cannot save an account name used by another user
+
+- **GIVEN** user A has username `lin` and user B has username `wangcc`
+- **WHEN** user B submits `/profile/edit/` with account name `lin` and a changed display name
+- **THEN** the response shows an account-name error and retains the submitted display name in the form
+- **AND** user B retains username `wangcc` and their previously saved profile values.
 
 #### Scenario: A user submits an oversized bio
 
@@ -119,80 +367,328 @@ The system SHALL provide an authenticated route at `/profile/edit/` where the re
 - **THEN** the system does not save the oversized bio
 - **AND** the response shows a readable validation error.
 
+#### Scenario: A user removes a profile avatar
+
+- **GIVEN** an authenticated user has a saved avatar
+- **WHEN** the user selects the remove-avatar control and submits `/profile/edit/`
+- **THEN** the response redirects to `/profile/`
+- **AND** the profile renders the text-avatar fallback.
+
 
 <!-- @trace
-source: account-profile-settings
-updated: 2026-11-27
+source: google-profile-onboarding
+updated: 2026-12-13
 code:
-  - staticfiles/final-study/css/home.70d5095283a4.css.gz
-  - staticfiles/final-study/css/study-calendar.ace1e748b3f7.css
-  - config/settings/dev.py
-  - staticfiles/facebook/js/fbconnect.js.gz
-  - apps/core/static/core/navbar.css
-  - staticfiles/final-study/js/course-list.f6e433f1b9fb.js
-  - apps/accounts/models.py
-  - staticfiles/final-study/css/study-calendar.f4e9877f5c9b.css.gz
-  - staticfiles/final-study/css/study-calendar.07c717a9d373.css
-  - apps/core/tests.py
-  - apps/core/context_processors.py
-  - staticfiles/core/studytrack-theme.13dbf3fcf9b6.css.gz
-  - apps/accounts/tests.py
-  - apps/accounts/migrations/0002_userprofile_bio_userprofile_theme.py
-  - staticfiles/final-study/css/home.70d5095283a4.css
-  - staticfiles/final-study/css/study-calendar.ace1e748b3f7.css.gz
-  - staticfiles/final-study/css/study-calendar.css
-  - apps/core/urls.py
-  - staticfiles/core/navbar.css.gz
-  - apps/core/templates/core/includes/navbar.html
-  - staticfiles/facebook/js/fbconnect.js
-  - apps/core/static/core/studytrack-theme.css
-  - .env.example
-  - apps/core/templates/core/settings.html
-  - staticfiles/final-study/css/home.5717c0c9a34a.css.gz
-  - staticfiles/facebook/js/fbconnect.7274cde18d11.js.gz
-  - staticfiles/facebook/js/fbconnect.7274cde18d11.js
-  - staticfiles/final-study/css/home.css
-  - staticfiles/final-study/css/home.ecd173c0dd65.css.gz
-  - staticfiles/final-study/css/study-calendar.css.gz
-  - staticfiles/final-study/css/study-calendar.d1c52399f567.css.gz
-  - staticfiles/core/studytrack-theme.13dbf3fcf9b6.css
-  - staticfiles/final-study/css/home.css.gz
-  - staticfiles/final-study/css/home.6d88c3e6e35b.css.gz
-  - staticfiles/final-study/css/course-list.665fc8c21769.css.gz
-  - staticfiles/core/studytrack-theme.css.gz
-  - staticfiles/final-study/js/course-list.js
-  - staticfiles/final-study/css/course-list.css
-  - staticfiles/final-study/css/home.6d88c3e6e35b.css
-  - staticfiles/final-study/css/course-list.css.gz
-  - staticfiles/final-study/css/home.ecd173c0dd65.css
-  - apps/core/templates/core/profile_edit.html
-  - staticfiles/final-study/css/study-calendar.07c717a9d373.css.gz
-  - staticfiles/final-study/js/course-list.f6e433f1b9fb.js.gz
+  - docker-compose.yml
+  - staticfiles/core/navbar.476a11706574.js
+  - apps/social/templates/social/buddy_activity.html
+  - staticfiles/admin/css/widgets.css
+  - staticfiles/core/navbar.bb3ede49cf4d.css.gz
+  - uv.lock
+  - staticfiles/final-study/js/study-calendar.5856265eed60.js
   - config/settings/base.py
-  - staticfiles/staticfiles.json
-  - staticfiles/final-study/css/study-calendar.d1c52399f567.css
-  - staticfiles/final-study/css/home.03d85e45020a.css.gz
-  - apps/accounts/admin.py
-  - staticfiles/final-study/css/course-list.665fc8c21769.css
-  - apps/core/views.py
-  - apps/accounts/forms.py
-  - staticfiles/final-study/css/home.03d85e45020a.css
-  - staticfiles/core/studytrack-theme.css
-  - staticfiles/core/studytrack-theme.1548516580d0.css
-  - staticfiles/final-study/css/study-calendar.f4e9877f5c9b.css
-  - staticfiles/core/navbar.0ee8b3a3f164.css.gz
-  - apps/core/templates/core/base.html
-  - staticfiles/core/navbar.0ee8b3a3f164.css
-  - staticfiles/core/navbar.css
-  - apps/core/templates/core/profile.html
+  - staticfiles/admin/js/inlines.89b3c627c5dc.js
+  - staticfiles/admin/img/icon-deletelink.d730f4e28cce.svg
+  - staticfiles/admin/js/core.7e257fdf56dc.js
+  - staticfiles/admin/js/calendar.1ba287b592e8.js.gz
+  - apps/social/apps.py
+  - staticfiles/admin/css/forms.ed9e8bcc72ea.css
+  - staticfiles/admin/js/SelectFilter2.js.gz
+  - templates/account/email/email_confirmation_signup_message.txt
+  - staticfiles/final-study/css/study-calendar.07c717a9d373.css.gz
+  - staticfiles/social/study_buddies.33d981008047.css
   - staticfiles/core/studytrack-theme.1548516580d0.css.gz
+  - staticfiles/final-study/css/study-calendar.css
+  - staticfiles/final-study/css/review-analytics.css.gz
+  - apps/learning/tests.py
+  - staticfiles/admin/js/nav_sidebar.js.gz
+  - staticfiles/admin/js/nav_sidebar.3b9190d420b1.js
+  - staticfiles/admin/js/popup_response.js.gz
+  - staticfiles/facebook/js/fbconnect.js.gz
+  - staticfiles/admin/js/nav_sidebar.js
+  - staticfiles/admin/js/theme.js
+  - staticfiles/core/studytrack-theme.css
+  - staticfiles/admin/css/responsive_rtl.2429bcdc43db.css
+  - apps/learning/templates/learning/course_detail.html
+  - staticfiles/admin/js/jquery.init.b7781a0897fc.js
+  - staticfiles/admin/js/popup_response.js
+  - apps/social/migrations/0001_initial.py
+  - Dockerfile
+  - apps/learning/models.py
+  - docs/presentation-compose.md
+  - apps/learning/admin.py
+  - scripts/import_sqlite_to_postgres.sh
+  - staticfiles/final-study/css/course-list.css.gz
+  - scripts/ensure_presentation_env.sh
+  - staticfiles/core/navbar.47270de3b015.css
+  - staticfiles/admin/js/actions.js
+  - apps/core/tests.py
+  - test_email_otp.py
+  - staticfiles/admin/js/prepopulate_init.js
+  - staticfiles/admin/css/nav_sidebar.dd925738f4cc.css
+  - apps/accounts/migrations/0003_userprofile_avatar.py
+  - staticfiles/core/navbar.js.gz
+  - apps/learning/templates/learning/question_form.html
+  - staticfiles/admin/css/autocomplete.css.gz
+  - staticfiles/final-study/css/home.397e936b1d05.css
+  - default_3.sqlite3
+  - staticfiles/admin/js/prepopulate_init.6cac7f3105b8.js
+  - staticfiles/final-study/css/study-calendar.07c717a9d373.css
+  - staticfiles/admin/img/icon-deletelink.svg
+  - staticfiles/admin/js/admin/RelatedObjectLookups.ed6240809a40.js.gz
+  - staticfiles/admin/js/prepopulate.js.gz
+  - staticfiles/core/navbar.b3d2e1ac1757.css
+  - staticfiles/core/navbar.css
+  - .env.example
+  - apps/learning/templates/learning/study_calendar.html
+  - static/final-study/js/course-list.js
+  - staticfiles/admin/css/nav_sidebar.css
+  - staticfiles/admin/js/calendar.js.gz
+  - staticfiles/admin/js/core.7e257fdf56dc.js.gz
+  - staticfiles/admin/js/SelectBox.js
+  - staticfiles/final-study/css/home.css
+  - staticfiles/core/navbar.0ee8b3a3f164.css.gz
+  - apps/accounts/tests.py
+  - apps/core/templates/core/profile_edit.html
+  - staticfiles/final-study/css/home.6d88c3e6e35b.css.gz
+  - staticfiles/admin/css/responsive.ea11f463f024.css
+  - templates/socialaccount/signup.html
+  - apps/social/services.py
+  - staticfiles/core/navbar.b3d2e1ac1757.css.gz
+  - staticfiles/admin/js/filters.0e360b7a9f80.js
+  - staticfiles/admin/css/dark_mode.a364bd93cdcc.css
+  - staticfiles/core/studytrack-theme.css.gz
+  - apps/core/templates/core/includes/navbar.html
+  - staticfiles/final-study/css/study-calendar.66e0fd126c3e.css
+  - staticfiles/admin/js/cancel.js
+  - staticfiles/final-study/css/study-calendar.ace1e748b3f7.css
+  - apps/social/models.py
+  - staticfiles/final-study/js/course-list.f6e433f1b9fb.js
+  - staticfiles/admin/css/login.a3b47c458e5d.css.gz
+  - staticfiles/admin/js/admin/DateTimeShortcuts.5a6d4ad12024.js.gz
+  - staticfiles/admin/js/filters.js.gz
+  - apps/social/migrations/__init__.py
+  - apps/social/migrations/0003_studybuddyvisit.py
+  - staticfiles/admin/js/cancel.js.gz
+  - staticfiles/admin/js/filters.0e360b7a9f80.js.gz
+  - staticfiles/admin/css/nav_sidebar.css.gz
+  - apps/social/urls.py
+  - staticfiles/social/study_buddies.33d981008047.css.gz
+  - staticfiles/core/navbar.54449e5502a8.css.gz
+  - staticfiles/admin/css/dark_mode.css
+  - staticfiles/final-study/css/home.70d5095283a4.css.gz
+  - apps/accounts/email_backend.py
+  - apps/learning/storage.py
+  - staticfiles/core/navbar.54449e5502a8.css
+  - staticfiles/core/navbar.f40942726a84.css.gz
+  - staticfiles/final-study/js/course-list.js
+  - staticfiles/staticfiles.json
+  - staticfiles/admin/css/dark_mode.css.gz
+  - apps/core/templates/core/dashboard.html
+  - apps/learning/signals.py
+  - staticfiles/admin/css/autocomplete.d24f10bdee41.css.gz
+  - staticfiles/admin/js/SelectFilter2.6f887636b8dc.js.gz
+  - apps/social/tests.py
+  - media/profile-avatars/1/38b8d671924b4de498547ab636e6026a.jpg
+  - staticfiles/admin/css/base.css.gz
+  - staticfiles/admin/css/unusable_password_field.css.gz
+  - staticfiles/admin/js/theme.js.gz
+  - staticfiles/core/navbar.f40942726a84.css
+  - default_1.sqlite3
+  - staticfiles/admin/js/urlify.js.gz
+  - staticfiles/admin/js/admin/RelatedObjectLookups.js
+  - staticfiles/final-study/css/course-list.5f9c6075e014.css.gz
+  - staticfiles/final-study/css/home.03d85e45020a.css.gz
+  - staticfiles/final-study/css/study-calendar.78db25b59422.css.gz
+  - staticfiles/final-study/js/study-calendar.10b4bad0ace0.js
+  - staticfiles/final-study/js/course-list.65a6fa3260f1.js
+  - apps/social/templates/social/study_buddies.html
+  - apps/accounts/forms.py
+  - apps/learning/templates/learning/course_list.html
+  - compose.presentation.yml
+  - staticfiles/admin/css/base.428a30193bdc.css
+  - .dockerignore
+  - staticfiles/admin/js/jquery.init.js
+  - staticfiles/core/studytrack-theme.a05ee7da02a5.css
+  - staticfiles/final-study/css/study-calendar.d1c52399f567.css.gz
+  - staticfiles/final-study/css/course-list.css
+  - staticfiles/admin/css/forms.css.gz
+  - apps/core/static/core/navbar.css
+  - staticfiles/admin/js/nav_sidebar.3b9190d420b1.js.gz
+  - staticfiles/admin/js/core.js
+  - staticfiles/admin/js/autocomplete.01591ab27be7.js.gz
+  - staticfiles/admin/js/prepopulate.bd2361dfd64d.js
+  - staticfiles/admin/js/SelectFilter2.js
+  - apps/core/context_processors.py
+  - staticfiles/admin/css/changelists.dc127cbae4a6.css
+  - staticfiles/core/navbar.js
+  - staticfiles/facebook/js/fbconnect.7274cde18d11.js
+  - staticfiles/final-study/css/course-list.5f9c6075e014.css
+  - apps/learning/templates/learning/course_delete_confirm.html
+  - staticfiles/admin/js/admin/DateTimeShortcuts.js.gz
+  - staticfiles/admin/js/change_form.js.gz
+  - apps/accounts/models.py
+  - staticfiles/admin/css/responsive.css
+  - staticfiles/admin/js/prepopulate.bd2361dfd64d.js.gz
+  - staticfiles/core/studytrack-theme.13dbf3fcf9b6.css
+  - staticfiles/core/navbar.css.gz
+  - staticfiles/final-study/css/home.03d85e45020a.css
+  - staticfiles/admin/js/inlines.js.gz
   - staticfiles/final-study/css/home.5717c0c9a34a.css
-  - static/final-study/css/home.css
+  - apps/social/views.py
+  - staticfiles/admin/js/admin/RelatedObjectLookups.js.gz
+  - staticfiles/final-study/css/study-calendar.5c4922a01b4d.css
+  - apps/learning/analytics.py
+  - staticfiles/core/navbar.476a11706574.js.gz
+  - staticfiles/final-study/js/study-calendar.10b4bad0ace0.js.gz
+  - apps/learning/templates/learning/attempt_form.html
+  - staticfiles/final-study/js/study-calendar.js
+  - staticfiles/final-study/css/review-analytics.css
+  - staticfiles/final-study/css/home.ecd173c0dd65.css.gz
+  - staticfiles/admin/js/filters.js
+  - staticfiles/admin/js/inlines.js
+  - staticfiles/admin/js/theme.91cf832f559e.js.gz
+  - staticfiles/social/study_buddies.css.gz
+  - staticfiles/admin/css/rtl.css
+  - staticfiles/admin/js/cancel.ecc4c5ca7b32.js
+  - staticfiles/final-study/css/study-calendar.d1c52399f567.css
+  - staticfiles/final-study/js/course-list.65a6fa3260f1.js.gz
+  - staticfiles/final-study/js/study-calendar.js.gz
+  - staticfiles/admin/css/widgets.css.gz
+  - templates/account/email/email_confirmation_signup_subject.txt
+  - staticfiles/admin/css/rtl.5958ec60a803.css
+  - staticfiles/final-study/css/home.397e936b1d05.css.gz
+  - staticfiles/admin/js/change_form.9d8ca4f96b75.js
+  - apps/learning/forms.py
+  - staticfiles/admin/js/prepopulate.js
+  - staticfiles/admin/css/changelists.css.gz
+  - staticfiles/admin/js/calendar.1ba287b592e8.js
+  - staticfiles/admin/js/actions.fbd0e65a8a72.js
+  - staticfiles/admin/css/unusable_password_field.b433f2a95fba.css
+  - staticfiles/admin/css/rtl.5958ec60a803.css.gz
+  - staticfiles/admin/js/popup_response.96190d343c22.js.gz
+  - staticfiles/admin/js/cancel.ecc4c5ca7b32.js.gz
+  - staticfiles/admin/css/dashboard.e90f2068217b.css.gz
+  - staticfiles/admin/js/SelectBox.js.gz
+  - staticfiles/admin/css/forms.css
+  - staticfiles/admin/js/autocomplete.js
+  - staticfiles/admin/js/calendar.js
+  - staticfiles/core/studytrack-theme.1548516580d0.css
+  - staticfiles/final-study/css/home.70d5095283a4.css
+  - staticfiles/final-study/css/home.ecd173c0dd65.css
+  - staticfiles/final-study/css/study-calendar.5c4922a01b4d.css.gz
+  - staticfiles/admin/css/autocomplete.css
+  - staticfiles/admin/css/login.css.gz
+  - staticfiles/admin/js/jquery.init.js.gz
+  - staticfiles/admin/css/responsive_rtl.2429bcdc43db.css.gz
+  - staticfiles/final-study/css/study-calendar.66e0fd126c3e.css.gz
+  - staticfiles/final-study/js/course-list.f6e433f1b9fb.js.gz
+  - staticfiles/admin/css/base.css
+  - staticfiles/admin/js/admin/DateTimeShortcuts.5a6d4ad12024.js
+  - staticfiles/core/studytrack-theme.13dbf3fcf9b6.css.gz
+  - staticfiles/facebook/js/fbconnect.7274cde18d11.js.gz
+  - staticfiles/admin/js/autocomplete.01591ab27be7.js
+  - staticfiles/admin/js/SelectFilter2.6f887636b8dc.js
+  - default_4.sqlite3
+  - apps/learning/review.py
+  - staticfiles/admin/css/base.428a30193bdc.css.gz
+  - staticfiles/admin/js/theme.91cf832f559e.js
+  - staticfiles/final-study/css/course-list.665fc8c21769.css.gz
+  - staticfiles/admin/css/responsive_rtl.css.gz
+  - apps/core/templates/core/profile.html
+  - staticfiles/final-study/css/study-calendar.css.gz
+  - config/urls.py
+  - apps/learning/urls.py
+  - staticfiles/admin/css/rtl.css.gz
+  - test_email_text.py
+  - staticfiles/admin/css/login.a3b47c458e5d.css
+  - staticfiles/social/study_buddies.css
+  - staticfiles/admin/css/forms.ed9e8bcc72ea.css.gz
+  - staticfiles/admin/js/change_form.9d8ca4f96b75.js.gz
+  - staticfiles/admin/js/change_form.js
+  - staticfiles/core/studytrack-theme.a05ee7da02a5.css.gz
+  - staticfiles/final-study/css/home.6d88c3e6e35b.css
+  - staticfiles/admin/js/admin/DateTimeShortcuts.js
+  - staticfiles/final-study/css/review-analytics.ddfacf9dd5a9.css
+  - staticfiles/final-study/css/study-calendar.ace1e748b3f7.css.gz
+  - templates/account/verification_sent.html
+  - staticfiles/admin/css/changelists.css
+  - staticfiles/admin/js/urlify.ae970a820212.js.gz
+  - staticfiles/final-study/css/course-list.665fc8c21769.css
+  - apps/learning/templates/learning/question_detail.html
+  - static/final-study/css/review-analytics.css
+  - staticfiles/admin/js/jquery.init.b7781a0897fc.js.gz
+  - README.md
+  - staticfiles/admin/css/widgets.2bfb0f4bb90a.css.gz
+  - staticfiles/admin/js/inlines.89b3c627c5dc.js.gz
+  - apps/social/migrations/0002_studybuddyactivity.py
+  - staticfiles/admin/css/unusable_password_field.css
+  - staticfiles/final-study/css/home.5717c0c9a34a.css.gz
+  - staticfiles/admin/js/popup_response.96190d343c22.js
+  - staticfiles/admin/js/prepopulate_init.js.gz
+  - staticfiles/final-study/js/study-calendar.5856265eed60.js.gz
+  - staticfiles/facebook/js/fbconnect.js
+  - staticfiles/admin/js/admin/RelatedObjectLookups.ed6240809a40.js
+  - staticfiles/core/navbar.0ee8b3a3f164.css
+  - static/final-study/css/study-calendar.css
+  - staticfiles/admin/js/SelectBox.7d3ce5a98007.js
+  - apps/accounts/social_forms.py
+  - staticfiles/admin/img/icon-deletelink.svg.gz
+  - apps/learning/views.py
+  - staticfiles/admin/css/widgets.2bfb0f4bb90a.css
+  - staticfiles/admin/js/urlify.js
+  - apps/learning/templates/learning/review.html
+  - default_2.sqlite3
+  - staticfiles/admin/css/changelists.dc127cbae4a6.css.gz
+  - staticfiles/final-study/css/study-calendar.f4e9877f5c9b.css
+  - staticfiles/admin/css/nav_sidebar.dd925738f4cc.css.gz
+  - staticfiles/admin/js/prepopulate_init.6cac7f3105b8.js.gz
+  - staticfiles/final-study/css/study-calendar.f4e9877f5c9b.css.gz
+  - staticfiles/admin/js/SelectBox.7d3ce5a98007.js.gz
+  - staticfiles/admin/js/autocomplete.js.gz
+  - static/final-study/css/course-list.css
+  - staticfiles/final-study/css/home.css.gz
+  - apps/core/views.py
+  - staticfiles/admin/css/responsive_rtl.css
+  - templates/account/email_confirm.html
+  - staticfiles/admin/js/core.js.gz
+  - staticfiles/admin/css/dark_mode.a364bd93cdcc.css.gz
+  - staticfiles/admin/css/dashboard.css
+  - staticfiles/admin/img/icon-deletelink.d730f4e28cce.svg.gz
+  - config/settings/prod.py
+  - staticfiles/admin/js/urlify.ae970a820212.js
+  - staticfiles/core/navbar.bb3ede49cf4d.css
+  - staticfiles/core/navbar.47270de3b015.css.gz
+  - static/final-study/js/study-calendar.js
+  - apps/social/__init__.py
+  - pyproject.toml
   - staticfiles/final-study/js/course-list.js.gz
+  - staticfiles/final-study/css/review-analytics.ddfacf9dd5a9.css.gz
+  - staticfiles/final-study/css/study-calendar.78db25b59422.css
+  - staticfiles/admin/js/actions.fbd0e65a8a72.js.gz
+  - apps/learning/templates/learning/review_analytics.html
+  - staticfiles/admin/css/autocomplete.d24f10bdee41.css
+  - staticfiles/admin/css/responsive.css.gz
+  - apps/learning/apps.py
+  - templates/account/email/email_confirmation_signup_message.html
+  - config/settings/dev.py
+  - staticfiles/admin/css/dashboard.css.gz
+  - staticfiles/admin/css/dashboard.e90f2068217b.css
+  - staticfiles/admin/js/actions.js.gz
+  - staticfiles/admin/css/unusable_password_field.b433f2a95fba.css.gz
+  - apps/social/static/social/study_buddies.css
+  - staticfiles/admin/css/login.css
+  - apps/learning/migrations/0009_alter_question_title_questionimage_attempt.py
+  - staticfiles/admin/css/responsive.ea11f463f024.css.gz
 tests:
-  - apps/core/test_profile.py
-  - apps/core/test_navigation.py
   - apps/core/test_visual_theme.py
+  - apps/core/test_static_assets.py
+  - apps/social/test_views.py
+  - apps/core/test_media_settings.py
+  - apps/core/test_profile.py
+  - tests/study_calendar_controller.test.js
+  - apps/accounts/test_email_delivery.py
+  - apps/core/test_navigation.py
 -->
 
 ---
@@ -467,4 +963,373 @@ tests:
   - apps/core/test_profile.py
   - apps/core/test_navigation.py
   - apps/core/test_visual_theme.py
+-->
+
+---
+### Requirement: Per-user persistent interface language
+
+The system SHALL provide every UserProfile with an interface-language preference restricted to `zh-hant` and `en`, defaulting to `zh-hant`. The authenticated settings page SHALL present both supported languages and allow the requesting user to save one choice. The saved choice SHALL determine that user's fixed interface copy on subsequent authenticated requests, including after a new sign-in, and SHALL remain isolated from other users. A submitted unsupported choice SHALL show a form error and SHALL NOT replace an existing valid preference.
+
+#### Scenario: A user saves English as an interface preference
+
+- **GIVEN** an authenticated user whose language preference is `zh-hant`
+- **WHEN** the user selects English and saves the settings form
+- **THEN** the user is returned to settings with English fixed interface copy
+- **AND THEN** later authenticated requests for that user use English.
+
+#### Scenario: Language choices remain isolated by user
+
+- **GIVEN** one authenticated user has saved `en` and another has saved `zh-hant`
+- **WHEN** each user requests the overview
+- **THEN** the first response uses English fixed interface copy
+- **AND THEN** the second response uses Traditional Chinese fixed interface copy.
+
+#### Scenario: A tampered preference is rejected
+
+- **GIVEN** an authenticated user whose language preference is `en`
+- **WHEN** the user submits `fr` as the language preference
+- **THEN** the response reports the invalid selection
+- **AND THEN** the persisted preference remains `en`.
+
+<!-- @trace
+source: bilingual-interface
+updated: 2026-12-13
+code:
+  - staticfiles/final-study/css/study-timer.css.gz
+  - staticfiles/final-study/js/study-calendar.5856265eed60.js.gz
+  - staticfiles/staticfiles.json
+  - templates/account/verification_sent.html
+  - staticfiles/admin/js/theme.js
+  - staticfiles/admin/css/base.428a30193bdc.css
+  - staticfiles/admin/js/jquery.init.b7781a0897fc.js.gz
+  - staticfiles/admin/css/rtl.css.gz
+  - staticfiles/final-study/css/home.6d88c3e6e35b.css.gz
+  - staticfiles/final-study/css/study-calendar.78db25b59422.css.gz
+  - staticfiles/final-study/js/study-timer.js.gz
+  - staticfiles/admin/css/unusable_password_field.css
+  - staticfiles/core/navbar.bb3ede49cf4d.css.gz
+  - templates/account/email/email_confirmation_signup_message.txt
+  - staticfiles/admin/js/urlify.ae970a820212.js.gz
+  - staticfiles/admin/js/core.7e257fdf56dc.js.gz
+  - uv.lock
+  - staticfiles/admin/js/inlines.89b3c627c5dc.js
+  - apps/learning/templates/learning/course_delete_confirm.html
+  - staticfiles/admin/js/inlines.89b3c627c5dc.js.gz
+  - staticfiles/facebook/js/fbconnect.js.gz
+  - staticfiles/final-study/css/home.397e936b1d05.css.gz
+  - staticfiles/admin/js/prepopulate.js
+  - staticfiles/final-study/css/home.css
+  - staticfiles/final-study/css/study-calendar.5c4922a01b4d.css
+  - Dockerfile
+  - staticfiles/admin/css/responsive.ea11f463f024.css.gz
+  - staticfiles/admin/js/actions.fbd0e65a8a72.js.gz
+  - staticfiles/admin/js/nav_sidebar.3b9190d420b1.js.gz
+  - staticfiles/core/navbar.47270de3b015.css
+  - staticfiles/core/navbar.f40942726a84.css.gz
+  - apps/accounts/models.py
+  - staticfiles/final-study/css/course-list.665fc8c21769.css.gz
+  - staticfiles/final-study/css/study-calendar.07c717a9d373.css.gz
+  - docs/presentation-compose.md
+  - staticfiles/admin/js/core.js
+  - staticfiles/admin/js/autocomplete.01591ab27be7.js
+  - apps/accounts/migrations/0003_userprofile_avatar.py
+  - apps/core/templates/core/dashboard.html
+  - apps/learning/analytics.py
+  - config/urls.py
+  - staticfiles/admin/css/unusable_password_field.css.gz
+  - apps/social/migrations/__init__.py
+  - staticfiles/admin/js/admin/RelatedObjectLookups.js.gz
+  - staticfiles/admin/css/dashboard.e90f2068217b.css.gz
+  - apps/learning/migrations/0010_activestudytimer_studyrecord.py
+  - staticfiles/admin/css/dashboard.e90f2068217b.css
+  - staticfiles/admin/js/autocomplete.js
+  - staticfiles/admin/js/admin/RelatedObjectLookups.ed6240809a40.js.gz
+  - apps/learning/forms.py
+  - staticfiles/admin/js/filters.0e360b7a9f80.js.gz
+  - staticfiles/admin/js/prepopulate_init.6cac7f3105b8.js
+  - staticfiles/final-study/css/course-list.665fc8c21769.css
+  - apps/social/static/social/study_buddies.css
+  - staticfiles/admin/css/nav_sidebar.css
+  - staticfiles/admin/js/admin/DateTimeShortcuts.5a6d4ad12024.js
+  - default_2.sqlite3
+  - static/final-study/css/study-timer.css
+  - staticfiles/admin/js/cancel.js.gz
+  - staticfiles/admin/js/prepopulate_init.js
+  - staticfiles/core/navbar.54449e5502a8.css
+  - staticfiles/admin/css/base.css.gz
+  - staticfiles/admin/js/autocomplete.01591ab27be7.js.gz
+  - apps/social/__init__.py
+  - apps/social/migrations/0002_studybuddyactivity.py
+  - staticfiles/admin/js/popup_response.js
+  - staticfiles/admin/js/SelectFilter2.6f887636b8dc.js
+  - staticfiles/core/navbar.cdbbe00aa65e.css
+  - staticfiles/final-study/css/home.397e936b1d05.css
+  - staticfiles/final-study/css/home.5717c0c9a34a.css
+  - staticfiles/admin/css/widgets.css
+  - staticfiles/final-study/css/review-analytics.css.gz
+  - staticfiles/final-study/js/course-list.65a6fa3260f1.js.gz
+  - staticfiles/final-study/js/course-list.f6e433f1b9fb.js
+  - staticfiles/final-study/css/home.70d5095283a4.css
+  - static/final-study/js/course-list.js
+  - default_1.sqlite3
+  - staticfiles/admin/css/forms.ed9e8bcc72ea.css
+  - apps/learning/templates/learning/study_calendar.html
+  - staticfiles/admin/css/forms.css
+  - staticfiles/final-study/css/home.ecd173c0dd65.css
+  - staticfiles/final-study/css/home.ecd173c0dd65.css.gz
+  - staticfiles/final-study/css/study-calendar.66e0fd126c3e.css.gz
+  - staticfiles/admin/js/theme.js.gz
+  - staticfiles/final-study/js/course-list.f6e433f1b9fb.js.gz
+  - staticfiles/final-study/js/course-list.js
+  - staticfiles/final-study/css/study-calendar.d1c52399f567.css.gz
+  - staticfiles/final-study/css/study-timer.css
+  - apps/social/views.py
+  - staticfiles/admin/css/dashboard.css.gz
+  - staticfiles/final-study/css/study-calendar.78db25b59422.css
+  - staticfiles/final-study/css/study-calendar.d1c52399f567.css
+  - templates/account/login.html
+  - apps/social/templates/social/study_buddies.html
+  - staticfiles/core/studytrack-theme.a05ee7da02a5.css.gz
+  - apps/social/migrations/0001_initial.py
+  - staticfiles/admin/js/change_form.9d8ca4f96b75.js
+  - staticfiles/final-study/js/study-calendar.5856265eed60.js
+  - .dockerignore
+  - staticfiles/core/navbar.css.gz
+  - staticfiles/admin/js/theme.91cf832f559e.js
+  - staticfiles/admin/js/urlify.ae970a820212.js
+  - staticfiles/final-study/js/study-timer.1abd78335062.js.gz
+  - apps/learning/review.py
+  - staticfiles/core/navbar.54449e5502a8.css.gz
+  - staticfiles/final-study/js/course-list.65a6fa3260f1.js
+  - staticfiles/core/navbar.js.gz
+  - apps/learning/templates/learning/review.html
+  - staticfiles/final-study/css/study-calendar.5c4922a01b4d.css.gz
+  - staticfiles/social/study_buddies.33d981008047.css
+  - staticfiles/admin/js/calendar.1ba287b592e8.js
+  - default_4.sqlite3
+  - staticfiles/facebook/js/fbconnect.js
+  - apps/core/middleware.py
+  - staticfiles/admin/css/dark_mode.a364bd93cdcc.css
+  - staticfiles/core/navbar.47270de3b015.css.gz
+  - staticfiles/admin/js/urlify.js
+  - apps/core/context_processors.py
+  - staticfiles/admin/js/inlines.js.gz
+  - staticfiles/admin/js/nav_sidebar.js
+  - staticfiles/admin/js/prepopulate_init.js.gz
+  - staticfiles/social/study_buddies.css
+  - staticfiles/admin/js/core.js.gz
+  - staticfiles/social/study_buddies.33d981008047.css.gz
+  - staticfiles/final-study/js/study-timer.1abd78335062.js
+  - staticfiles/admin/js/admin/DateTimeShortcuts.5a6d4ad12024.js.gz
+  - staticfiles/admin/js/filters.0e360b7a9f80.js
+  - locale/en/LC_MESSAGES/django.mo
+  - staticfiles/admin/js/popup_response.96190d343c22.js
+  - staticfiles/final-study/js/study-calendar.js.gz
+  - staticfiles/final-study/css/home.bf4ec9063719.css.gz
+  - staticfiles/admin/css/autocomplete.d24f10bdee41.css
+  - staticfiles/admin/js/popup_response.96190d343c22.js.gz
+  - staticfiles/admin/js/admin/DateTimeShortcuts.js.gz
+  - staticfiles/core/navbar.cdbbe00aa65e.css.gz
+  - staticfiles/admin/css/nav_sidebar.dd925738f4cc.css.gz
+  - apps/accounts/social_forms.py
+  - staticfiles/admin/css/responsive_rtl.2429bcdc43db.css
+  - staticfiles/final-study/css/home.5717c0c9a34a.css.gz
+  - staticfiles/final-study/css/study-timer.cd709a0f1ce7.css.gz
+  - staticfiles/core/navbar.css
+  - static/final-study/css/course-list.css
+  - staticfiles/admin/js/calendar.js.gz
+  - staticfiles/final-study/css/review-analytics.ddfacf9dd5a9.css.gz
+  - staticfiles/final-study/css/study-calendar.f4e9877f5c9b.css
+  - templates/socialaccount/signup.html
+  - test_email_text.py
+  - staticfiles/admin/css/forms.ed9e8bcc72ea.css.gz
+  - staticfiles/admin/js/cancel.ecc4c5ca7b32.js
+  - staticfiles/admin/js/SelectBox.7d3ce5a98007.js
+  - staticfiles/admin/js/urlify.js.gz
+  - apps/learning/storage.py
+  - staticfiles/admin/js/SelectBox.js
+  - apps/learning/migrations/0009_alter_question_title_questionimage_attempt.py
+  - docker-compose.yml
+  - staticfiles/admin/img/icon-deletelink.svg.gz
+  - staticfiles/core/studytrack-theme.13dbf3fcf9b6.css.gz
+  - staticfiles/core/studytrack-theme.1548516580d0.css.gz
+  - staticfiles/final-study/css/review-analytics.css
+  - test_email_otp.py
+  - config/settings/prod.py
+  - staticfiles/final-study/js/study-calendar.js
+  - apps/social/migrations/0003_studybuddyvisit.py
+  - scripts/ensure_presentation_env.sh
+  - staticfiles/final-study/js/study-timer.js
+  - apps/learning/templates/learning/question_detail.html
+  - apps/accounts/forms.py
+  - staticfiles/admin/img/icon-deletelink.svg
+  - staticfiles/admin/js/admin/RelatedObjectLookups.js
+  - staticfiles/admin/css/responsive.css.gz
+  - staticfiles/admin/js/prepopulate.bd2361dfd64d.js
+  - staticfiles/final-study/js/study-calendar.10b4bad0ace0.js.gz
+  - static/final-study/js/study-timer.js
+  - staticfiles/admin/css/base.css
+  - static/final-study/css/study-calendar.css
+  - staticfiles/final-study/css/study-calendar.css
+  - staticfiles/admin/css/widgets.2bfb0f4bb90a.css
+  - staticfiles/facebook/js/fbconnect.7274cde18d11.js
+  - staticfiles/final-study/css/study-calendar.f4e9877f5c9b.css.gz
+  - apps/social/services.py
+  - staticfiles/admin/css/unusable_password_field.b433f2a95fba.css
+  - staticfiles/admin/js/jquery.init.js.gz
+  - staticfiles/admin/css/autocomplete.css
+  - staticfiles/admin/css/autocomplete.d24f10bdee41.css.gz
+  - staticfiles/admin/css/widgets.2bfb0f4bb90a.css.gz
+  - apps/core/templates/core/profile_edit.html
+  - staticfiles/admin/js/prepopulate.bd2361dfd64d.js.gz
+  - staticfiles/core/navbar.0ee8b3a3f164.css
+  - staticfiles/core/studytrack-theme.1548516580d0.css
+  - staticfiles/admin/js/core.7e257fdf56dc.js
+  - staticfiles/admin/js/popup_response.js.gz
+  - staticfiles/admin/css/responsive_rtl.css.gz
+  - staticfiles/admin/js/cancel.ecc4c5ca7b32.js.gz
+  - apps/learning/templates/learning/course_list.html
+  - apps/social/templates/social/buddy_activity.html
+  - staticfiles/admin/css/forms.css.gz
+  - staticfiles/admin/js/cancel.js
+  - apps/accounts/migrations/0004_userprofile_language.py
+  - staticfiles/admin/css/rtl.5958ec60a803.css.gz
+  - config/settings/dev.py
+  - staticfiles/admin/js/change_form.js
+  - staticfiles/core/navbar.0ee8b3a3f164.css.gz
+  - locale/en/LC_MESSAGES/django.po
+  - staticfiles/admin/css/nav_sidebar.dd925738f4cc.css
+  - staticfiles/core/navbar.b3d2e1ac1757.css
+  - staticfiles/core/navbar.f40942726a84.css
+  - staticfiles/final-study/css/home.bf4ec9063719.css
+  - staticfiles/admin/js/change_form.js.gz
+  - staticfiles/social/study_buddies.css.gz
+  - apps/social/tests.py
+  - staticfiles/admin/css/login.css.gz
+  - staticfiles/core/studytrack-theme.13dbf3fcf9b6.css
+  - apps/learning/templates/learning/attempt_form.html
+  - staticfiles/core/navbar.b3d2e1ac1757.css.gz
+  - staticfiles/final-study/css/study-calendar.66e0fd126c3e.css
+  - apps/learning/templates/learning/course_detail.html
+  - staticfiles/final-study/css/home.css.gz
+  - staticfiles/final-study/css/course-list.css.gz
+  - staticfiles/admin/css/dashboard.css
+  - staticfiles/final-study/css/study-timer.cd709a0f1ce7.css
+  - staticfiles/admin/js/SelectFilter2.6f887636b8dc.js.gz
+  - staticfiles/admin/js/jquery.init.js
+  - staticfiles/admin/js/actions.fbd0e65a8a72.js
+  - staticfiles/core/navbar.476a11706574.js
+  - apps/social/urls.py
+  - staticfiles/final-study/css/study-calendar.ace1e748b3f7.css.gz
+  - staticfiles/admin/css/responsive_rtl.css
+  - apps/learning/apps.py
+  - staticfiles/admin/css/changelists.css.gz
+  - staticfiles/admin/css/dark_mode.a364bd93cdcc.css.gz
+  - staticfiles/admin/css/login.a3b47c458e5d.css.gz
+  - staticfiles/facebook/js/fbconnect.7274cde18d11.js.gz
+  - apps/accounts/email_backend.py
+  - staticfiles/final-study/css/study-calendar.07c717a9d373.css
+  - static/final-study/css/home.css
+  - staticfiles/admin/js/SelectFilter2.js.gz
+  - static/final-study/css/review-analytics.css
+  - apps/social/models.py
+  - staticfiles/final-study/css/home.03d85e45020a.css.gz
+  - staticfiles/final-study/css/review-analytics.ddfacf9dd5a9.css
+  - staticfiles/admin/css/nav_sidebar.css.gz
+  - staticfiles/admin/css/responsive_rtl.2429bcdc43db.css.gz
+  - staticfiles/admin/js/calendar.js
+  - staticfiles/admin/js/admin/RelatedObjectLookups.ed6240809a40.js
+  - staticfiles/core/navbar.bb3ede49cf4d.css
+  - staticfiles/final-study/css/study-calendar.ace1e748b3f7.css
+  - staticfiles/admin/js/nav_sidebar.js.gz
+  - apps/learning/tests.py
+  - staticfiles/final-study/js/course-list.js.gz
+  - staticfiles/admin/js/SelectFilter2.js
+  - templates/account/email_confirm.html
+  - staticfiles/core/studytrack-theme.css.gz
+  - apps/learning/models.py
+  - apps/learning/urls.py
+  - staticfiles/core/navbar.js
+  - staticfiles/admin/js/theme.91cf832f559e.js.gz
+  - staticfiles/admin/js/calendar.1ba287b592e8.js.gz
+  - apps/core/tests.py
+  - apps/learning/templates/learning/study_time_review.html
+  - staticfiles/admin/css/responsive.ea11f463f024.css
+  - staticfiles/admin/css/unusable_password_field.b433f2a95fba.css.gz
+  - staticfiles/admin/css/dark_mode.css.gz
+  - staticfiles/admin/js/filters.js.gz
+  - staticfiles/final-study/css/home.70d5095283a4.css.gz
+  - templates/account/email/email_confirmation_signup_subject.txt
+  - apps/social/apps.py
+  - apps/learning/admin.py
+  - apps/core/templates/core/includes/navbar.html
+  - staticfiles/admin/css/widgets.css.gz
+  - apps/core/templates/core/profile.html
+  - apps/learning/views.py
+  - default_3.sqlite3
+  - README.md
+  - scripts/import_sqlite_to_postgres.sh
+  - staticfiles/admin/css/autocomplete.css.gz
+  - staticfiles/core/studytrack-theme.css
+  - staticfiles/final-study/css/home.03d85e45020a.css
+  - staticfiles/admin/js/admin/DateTimeShortcuts.js
+  - staticfiles/admin/css/changelists.dc127cbae4a6.css.gz
+  - staticfiles/admin/js/actions.js
+  - staticfiles/admin/css/responsive.css
+  - apps/core/static/core/navbar.css
+  - staticfiles/core/studytrack-theme.a05ee7da02a5.css
+  - staticfiles/final-study/css/course-list.css
+  - media/profile-avatars/1/38b8d671924b4de498547ab636e6026a.jpg
+  - templates/account/email/email_confirmation_signup_message.html
+  - apps/learning/signals.py
+  - .env.example
+  - apps/learning/templates/learning/question_form.html
+  - staticfiles/final-study/css/home.6d88c3e6e35b.css
+  - staticfiles/final-study/js/study-calendar.10b4bad0ace0.js
+  - apps/core/templates/core/base.html
+  - staticfiles/final-study/css/course-list.5f9c6075e014.css
+  - staticfiles/admin/js/prepopulate_init.6cac7f3105b8.js.gz
+  - apps/learning/templates/learning/review_analytics.html
+  - apps/learning/templates/learning/study_timer.html
+  - static/final-study/js/study-calendar.js
+  - staticfiles/admin/css/changelists.dc127cbae4a6.css
+  - staticfiles/admin/js/jquery.init.b7781a0897fc.js
+  - staticfiles/admin/img/icon-deletelink.d730f4e28cce.svg
+  - staticfiles/admin/js/prepopulate.js.gz
+  - staticfiles/core/navbar.476a11706574.js.gz
+  - staticfiles/final-study/css/study-calendar.css.gz
+  - staticfiles/admin/css/base.428a30193bdc.css.gz
+  - apps/core/urls.py
+  - pyproject.toml
+  - staticfiles/admin/css/rtl.5958ec60a803.css
+  - staticfiles/admin/js/autocomplete.js.gz
+  - staticfiles/admin/js/inlines.js
+  - staticfiles/admin/css/rtl.css
+  - compose.presentation.yml
+  - staticfiles/admin/js/nav_sidebar.3b9190d420b1.js
+  - staticfiles/admin/js/SelectBox.7d3ce5a98007.js.gz
+  - apps/core/views.py
+  - staticfiles/admin/css/login.css
+  - staticfiles/admin/css/changelists.css
+  - templates/account/signup.html
+  - staticfiles/admin/js/actions.js.gz
+  - apps/core/templates/core/settings.html
+  - staticfiles/admin/js/filters.js
+  - apps/accounts/tests.py
+  - staticfiles/final-study/css/course-list.5f9c6075e014.css.gz
+  - staticfiles/admin/js/change_form.9d8ca4f96b75.js.gz
+  - staticfiles/admin/js/SelectBox.js.gz
+  - staticfiles/admin/img/icon-deletelink.d730f4e28cce.svg.gz
+  - staticfiles/admin/css/login.a3b47c458e5d.css
+  - config/settings/base.py
+  - staticfiles/admin/css/dark_mode.css
+tests:
+  - tests/study_calendar_controller.test.js
+  - apps/core/test_visual_theme.py
+  - apps/accounts/test_email_delivery.py
+  - apps/core/test_navigation.py
+  - apps/social/test_views.py
+  - apps/core/test_profile.py
+  - apps/core/test_static_assets.py
+  - apps/core/test_media_settings.py
 -->

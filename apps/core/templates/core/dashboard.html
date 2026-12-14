@@ -27,7 +27,8 @@
     </header>
 
     <div class="dashboard-grid dashboard-grid--desktop">
-      <section class="dashboard-card dashboard-card--today" aria-labelledby="today-tasks-title">
+      <div class="dashboard-column dashboard-column--daily">
+        <section class="dashboard-card dashboard-card--today" aria-labelledby="today-tasks-title">
         <div class="dashboard-card__header">
           <div>
             <p class="dashboard-card__eyebrow">TODAY</p>
@@ -61,7 +62,24 @@
             <a class="dashboard-empty__link" href="{% url 'learning:study-task-create' %}?date={{ today|date:'Y-m-d' }}">新增第一件事項</a>
           </div>
         {% endif %}
-      </section>
+        </section>
+
+        <section class="dashboard-card dashboard-card--review" aria-labelledby="due-review-title">
+          <div class="dashboard-card__header">
+            <div>
+              <p class="dashboard-card__eyebrow">DUE REVIEW</p>
+              <h2 id="due-review-title">今日複習</h2>
+            </div>
+            <span class="dashboard-card__count">{{ due_review_count }} 題到期</span>
+          </div>
+          {% if due_review_count %}
+            <p class="mt-4 text-sm leading-7 text-[#6f6777]">從最需要重新確認的題目開始，逐題完成今天的複習。</p>
+            <a class="primary-button mt-5 inline-flex" href="{% url 'learning:review' %}">開始複習 <span aria-hidden="true">→</span></a>
+          {% else %}
+            <p class="mt-4 text-sm leading-7 text-[#6f6777]">目前沒有到期的複習題目。</p>
+          {% endif %}
+        </section>
+      </div>
 
       <section class="dashboard-card dashboard-card--week weekly-plan" aria-labelledby="weekly-plan-title">
         <div class="dashboard-card__header weekly-plan__heading">

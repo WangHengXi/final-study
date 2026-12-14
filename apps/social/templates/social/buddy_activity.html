@@ -1,0 +1,54 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}讀書夥伴互動｜StudyTrack{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'social/study_buddies.css' %}">{% endblock %}
+{% block body_class %}study-buddies-page{% endblock %}
+
+{% block content %}
+  <main class="study-buddies-shell" aria-labelledby="buddy-activity-title">
+    <header class="study-buddies-hero study-buddies-activity-heading">
+      <p class="study-buddies-eyebrow">STUDY TOGETHER</p>
+      <h1 id="buddy-activity-title">一起讀，也一起堅持</h1>
+      <p>用一則簡短動態告訴夥伴你的節奏，讓陪伴剛剛好。</p>
+    </header>
+
+    {% if messages %}
+      <section class="study-buddies-notices" aria-label="操作訊息" aria-live="polite">
+        {% for message in messages %}<p class="study-buddies-notice">{{ message }}</p>{% endfor %}
+      </section>
+    {% endif %}
+
+    <section class="study-buddies-card" aria-labelledby="quick-actions-title">
+      <div class="study-buddies-card-heading study-buddies-search">
+        <div>
+          <h2 id="quick-actions-title">送出一個讀書動態</h2>
+          <p>選一個最符合現在狀態的訊息。</p>
+        </div>
+      </div>
+      <div class="study-buddies-quick-actions" aria-label="讀書動態按鈕">
+        <form method="post">{% csrf_token %}<button class="study-buddies-button" name="activity_type" value="started_studying">我開始讀書了</button></form>
+        <form method="post">{% csrf_token %}<button class="study-buddies-button" name="activity_type" value="study_reminder">提醒你該讀書囉</button></form>
+        <form method="post">{% csrf_token %}<button class="study-buddies-button" name="activity_type" value="completed_study_block">我完成一段讀書時間了</button></form>
+      </div>
+    </section>
+
+    <section class="study-buddies-card study-buddies-history" aria-labelledby="activity-history-title">
+      <div class="study-buddies-card-heading">
+        <div>
+          <h2 id="activity-history-title">你們的讀書紀錄</h2>
+          <p>最新的互動會先顯示在這裡。</p>
+        </div>
+      </div>
+      <ol class="study-buddies-history-list">
+        {% for activity in activities %}
+          <li class="study-buddies-history-item">
+            <p><strong>{{ activity.sender.profile.display_name|default:activity.sender.username }}</strong>：{{ activity.label }}</p>
+            <time datetime="{{ activity.created_at|date:'c' }}">{{ activity.created_at }}</time>
+          </li>
+        {% empty %}
+          <li><p class="study-buddies-empty">還沒有互動紀錄。從上方送出第一個讀書動態吧。</p></li>
+        {% endfor %}
+      </ol>
+    </section>
+  </main>
+{% endblock %}

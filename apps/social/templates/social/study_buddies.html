@@ -1,0 +1,112 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}讀書夥伴｜StudyTrack{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'social/study_buddies.css' %}">{% endblock %}
+{% block body_class %}study-buddies-page{% endblock %}
+
+{% block content %}
+  <main class="study-buddies-shell" aria-labelledby="study-buddies-title">
+    <header class="study-buddies-hero">
+      <p class="study-buddies-eyebrow">STUDY TOGETHER</p>
+      <h1 id="study-buddies-title">讀書夥伴</h1>
+      <p>找一位朋友，一起把今天讀完吧。用簡單的提醒，讓彼此的讀書節奏更穩定。</p>
+    </header>
+
+    {% if messages %}
+      <section class="study-buddies-notices" aria-label="操作訊息" aria-live="polite">
+        {% for message in messages %}<p class="study-buddies-notice">{{ message }}</p>{% endfor %}
+      </section>
+    {% endif %}
+
+    <section class="study-buddies-card study-buddies-search" aria-labelledby="buddy-search-title">
+      <div class="study-buddies-card-heading">
+        <div>
+          <h2 id="buddy-search-title">尋找讀書夥伴</h2>
+          <p>輸入朋友的完整帳號，例如 @studyfriend。</p>
+        </div>
+      </div>
+      <form method="get" class="study-buddies-search-form">
+        <label for="buddy-username">朋友的帳號</label>
+        <input class="study-buddies-input" id="buddy-username" name="username" value="{{ search_username }}" placeholder="@username" autocomplete="off">
+        <button class="study-buddies-button" type="submit">搜尋</button>
+      </form>
+
+      {% if search_result %}
+        <div class="study-buddies-search-result" aria-label="搜尋結果">
+          <div class="study-buddies-identity">
+            <span class="study-buddies-avatar" aria-hidden="true">{{ search_result.profile.display_name|default:search_result.username|slice:":1" }}</span>
+            <div class="study-buddies-identity-copy">
+              <span class="study-buddies-name">{{ search_result.profile.display_name|default:search_result.username }}</span>
+              <span class="study-buddies-username">@{{ search_result.username }}</span>
+            </div>
+          </div>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="invite">
+            <input type="hidden" name="username" value="@{{ search_result.username }}">
+            <button class="study-buddies-button study-buddies-action" type="submit">邀請一起讀書</button>
+          </form>
+        </div>
+      {% endif %}
+    </section>
+
+    <div class="study-buddies-grid">
+      <section class="study-buddies-card study-buddies-search" aria-labelledby="received-invitations-title">
+        <div class="study-buddies-card-heading">
+          <div>
+            <h2 id="received-invitations-title">收到的邀請</h2>
+            <p>有人想和你一起維持讀書節奏。</p>
+          </div>
+        </div>
+        <ul class="study-buddies-list">
+          {% for invitation in received_requests %}
+            <li class="study-buddies-list-item">
+              <div class="study-buddies-list-item-inner">
+                <div class="study-buddies-identity">
+                  <span class="study-buddies-avatar" aria-hidden="true">{{ invitation.sender.profile.display_name|default:invitation.sender.username|slice:":1" }}</span>
+                  <div class="study-buddies-identity-copy">
+                    <span class="study-buddies-name">{{ invitation.sender.profile.display_name|default:invitation.sender.username }}</span>
+                    <span class="study-buddies-username">@{{ invitation.sender.username }}</span>
+                  </div>
+                </div>
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="accept">
+                  <input type="hidden" name="request_id" value="{{ invitation.pk }}">
+                  <button class="study-buddies-button study-buddies-action" type="submit">接受邀請</button>
+                </form>
+              </div>
+            </li>
+          {% empty %}
+            <li><p class="study-buddies-empty">目前沒有新的邀請。先從上方搜尋一位朋友吧。</p></li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      <section class="study-buddies-card study-buddies-search" aria-labelledby="my-buddies-title">
+        <div class="study-buddies-card-heading">
+          <div>
+            <h2 id="my-buddies-title">我的讀書夥伴</h2>
+            <p>用一則簡短動態，為彼此加油。</p>
+          </div>
+        </div>
+        <ul class="study-buddies-list">
+          {% for item in friendships %}
+            <li class="study-buddies-list-item">
+              <a class="study-buddies-link" href="{% url 'social:buddy-activity' item.friendship.pk %}" aria-label="開啟與 {{ item.buddy.profile.display_name|default:item.buddy.username }} 的讀書互動">
+                <span class="study-buddies-avatar" aria-hidden="true">{{ item.buddy.profile.display_name|default:item.buddy.username|slice:":1" }}</span>
+                <span class="study-buddies-identity-copy">
+                  <span class="study-buddies-name">{{ item.buddy.profile.display_name|default:item.buddy.username }}</span>
+                  <span class="study-buddies-username">@{{ item.buddy.username }}</span>
+                </span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          {% empty %}
+            <li><p class="study-buddies-empty">還沒有讀書夥伴。找到朋友後，就能互相提醒與陪伴。</p></li>
+          {% endfor %}
+        </ul>
+      </section>
+    </div>
+  </main>
+{% endblock %}

@@ -1,23 +1,91 @@
 :root {
-  --page-bg: #fcfbff;
+  --theme-primary: #82748e;
+  --theme-page-bg: #f8f6fa;
+  --theme-soft: #eeeaf2;
+  --theme-accent: #ead1d7;
+  --theme-border: #ded7e4;
+  --theme-text: #393741;
+  --theme-muted: #6f6777;
+  --page-bg: var(--theme-page-bg);
   --surface: #ffffff;
-  --surface-subtle: #f4f0f8;
-  --primary-surface: #e7dcef;
-  --primary-surface-hover: #dccce8;
-  --border: #e8e0ee;
-  --text: #453c4d;
-  --text-muted: #746b7c;
-  --focus: #a98dbc;
+  --surface-subtle: var(--theme-soft);
+  --primary: var(--theme-primary);
+  --primary-surface: var(--theme-soft);
+  --primary-surface-hover: var(--theme-accent);
+  --border: var(--theme-border);
+  --text: var(--theme-text);
+  --text-muted: var(--theme-muted);
+  --focus: var(--theme-primary);
+  --error-text: #7a354a;
   --paper: var(--page-bg);
   --ink: var(--text);
   --muted: var(--text-muted);
-  --plum: var(--text-muted);
+  --plum: var(--primary);
   --plum-pale: var(--surface-subtle);
-  --rose: var(--primary-surface);
-  --rose-deep: var(--focus);
-  --sage: var(--surface-subtle);
   --line: var(--border);
   --card: var(--surface);
+  --card-radius: 16px;
+  --button-radius: 999px;
+}
+
+html[data-theme="sage"] {
+  --theme-primary: #667c68;
+  --theme-page-bg: #e8f0e6;
+  --theme-soft: #dce8d8;
+  --theme-accent: #dce8d8;
+  --theme-border: #c5d5c2;
+  --theme-text: #344536;
+  --theme-muted: #5d6c5e;
+}
+
+html[data-theme="mist-blue"] {
+  --theme-primary: #61758c;
+  --theme-page-bg: #e7eef5;
+  --theme-soft: #d9e5f0;
+  --theme-accent: #d9e5f0;
+  --theme-border: #c6d5e3;
+  --theme-text: #34424f;
+  --theme-muted: #586a7b;
+}
+
+html[data-theme="rose"] {
+  --theme-primary: #986978;
+  --theme-page-bg: #f5e8ec;
+  --theme-soft: #eed5dc;
+  --theme-accent: #eed5dc;
+  --theme-border: #e2c3cd;
+  --theme-text: #513842;
+  --theme-muted: #7a5863;
+}
+
+html[data-theme="apricot"] {
+  --theme-primary: #92745b;
+  --theme-page-bg: #f4ece3;
+  --theme-soft: #eadbcb;
+  --theme-accent: #eadbcb;
+  --theme-border: #ddc8b2;
+  --theme-text: #4f4034;
+  --theme-muted: #74604e;
+}
+
+html[data-theme="graphite"] {
+  --theme-primary: #5f6268;
+  --theme-page-bg: #f0f1f2;
+  --theme-soft: #dee0e3;
+  --theme-accent: #dee0e3;
+  --theme-border: #cdd0d4;
+  --theme-text: #35373b;
+  --theme-muted: #62656b;
+}
+
+html[data-theme="minimal-white"] {
+  --theme-primary: #55555a;
+  --theme-page-bg: #fafafa;
+  --theme-soft: #eeeeee;
+  --theme-accent: #eeeeee;
+  --theme-border: #dedede;
+  --theme-text: #35353a;
+  --theme-muted: #66666b;
 }
 
 html,
@@ -34,60 +102,40 @@ select {
   color: var(--text) !important;
 }
 
+input:disabled,
+textarea:disabled,
+select:disabled,
+button:disabled {
+  background-color: var(--surface-subtle) !important;
+  color: var(--text-muted) !important;
+  cursor: not-allowed;
+}
+
 input:focus,
 textarea:focus,
 select:focus,
 a:focus-visible,
 button:focus-visible {
-  outline-color: var(--focus) !important;
+  outline: 3px solid var(--focus) !important;
+  outline-offset: 3px;
   border-color: var(--focus) !important;
 }
 
-.paper-card,
-[class*="bg-white"] {
+.paper-card {
   background-color: var(--surface) !important;
 }
 
-[class*="bg-[#f8f6fa]"],
-[class*="bg-[#eee8f2]"],
-[class*="bg-[#f0f3f0]"],
-[class*="bg-[#f0e7eb]"],
-[class*="bg-[#e7ece9]"] {
-  background-color: var(--surface-subtle) !important;
-}
-
-[class*="bg-[#ead1d7]"] {
+.theme-action {
+  border-color: var(--primary) !important;
   background-color: var(--primary-surface) !important;
-}
-
-[class*="hover:bg-[#dfbec7]"]:hover,
-[class*="hover:bg-[#dfbcc6]"]:hover {
-  background-color: var(--primary-surface-hover) !important;
-}
-
-[class*="border-[#e4dfe8]"],
-[class*="border-[#ded7e4]"],
-[class*="border-[#d6cddc]"],
-[class*="border-[#dcbfc7]"],
-[class*="border-[#cfc5d6]"] {
-  border-color: var(--border) !important;
-}
-
-[class*="text-[#393741]"],
-[class*="text-[#51404a]"],
-[class*="text-[#57434c]"] {
   color: var(--text) !important;
 }
 
-[class*="text-[#82748e]"],
-[class*="text-[#756380]"],
-[class*="text-[#77717e]"],
-[class*="text-[#6f6777]"],
-[class*="text-[#a49baa]"] {
-  color: var(--text-muted) !important;
+.theme-action:hover {
+  background-color: var(--primary-surface-hover) !important;
 }
 
-.course-dot.sage,
-.course-dot.plum {
-  background-color: var(--focus) !important;
+.theme-error {
+  border-left: 3px solid var(--error-text);
+  color: var(--error-text);
 }

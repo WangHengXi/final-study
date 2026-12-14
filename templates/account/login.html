@@ -1,7 +1,7 @@
 {% extends "core/base.html" %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}登入｜StudyTrack{% endblock %}
+{% block title %}{% translate "登入" %}｜StudyTrack{% endblock %}
 
 {% block body_class %}min-h-screen{% endblock %}
 
@@ -14,15 +14,15 @@
       <section class="w-full rounded-3xl border border-[#e4dfe8] bg-white/90 p-6 shadow-sm sm:p-8">
         <a href="{% url 'learning:course-list' %}"
            class="text-sm font-bold text-[#756380] hover:underline">
-          ← 回到課程列表
+          ← {% translate "回到課程列表" %}
         </a>
 
         <p class="mt-8 text-sm font-bold tracking-widest text-[#82748e]">
           StudyTrack
         </p>
-        <h1 class="mt-3 text-3xl font-black">歡迎回來</h1>
+        <h1 class="mt-3 text-3xl font-black">{% translate "歡迎回來" %}</h1>
         <p class="mt-3 text-sm leading-7 text-[#6f6777]">
-          登入帳號，繼續整理各科錯題，記錄每一次學習與進步。
+          {% translate "登入帳號，繼續整理各科錯題，記錄每一次學習與進步。" %}
         </p>
 
         <form method="post"
@@ -40,14 +40,14 @@
 
           <button type="submit"
                   class="mt-2 w-full rounded-xl bg-[#ead1d7] px-5 py-3 font-bold text-[#51404a] transition hover:bg-[#dfbec7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#82748e]">
-            登入
+            {% translate "登入" %}
           </button>
         </form>
 
         <div class="my-6 flex items-center gap-3 text-xs font-bold tracking-wide text-[#8a818f]"
              aria-hidden="true">
           <span class="h-px flex-1 bg-[#e4dfe8]"></span>
-          <span>或</span>
+          <span>{% translate "或" %}</span>
           <span class="h-px flex-1 bg-[#e4dfe8]"></span>
         </div>
 
@@ -69,15 +69,15 @@
               <path fill="#FBBC05" d="M6.2 13.7a6 6 0 0 1 0-3.4V7.9H2.9a10 10 0 0 0 0 8.2l3.3-2.4Z" />
               <path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.8-2.8C17 3.1 14.7 2 12 2A10 10 0 0 0 2.9 7.9l3.3 2.4C7 7.8 9.3 6 12 6Z" />
             </svg>
-            使用 Google 繼續
+            {% translate "使用 Google 繼續" %}
           </button>
         </form>
 
         <p class="mt-6 text-center text-sm text-[#6f6777]">
-          還沒有帳號？
+          {% translate "還沒有帳號？" %}
           <a href="{% url 'account_signup' %}"
              class="font-bold text-[#756380] hover:underline">
-            註冊
+            {% translate "註冊" %}
           </a>
         </p>
       </section>

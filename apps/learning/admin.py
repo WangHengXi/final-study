@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Chapter, Course, CourseSetting, Question, Tag
+from .models import Attempt, Chapter, Course, CourseSetting, Question, QuestionImage, Tag
 
 
 @admin.register(Course)
@@ -48,4 +48,20 @@ class QuestionAdmin(admin.ModelAdmin):
     )
     list_filter = ("chapter__course", "tags", "created_at")
     filter_horizontal = ("tags",)
+    readonly_fields = ("created_at",)
+
+
+@admin.register(QuestionImage)
+class QuestionImageAdmin(admin.ModelAdmin):
+    list_display = ("question", "sort_order", "caption", "created_at")
+    search_fields = ("question__title", "question__chapter__name")
+    list_filter = ("question__chapter__course", "created_at")
+    readonly_fields = ("created_at",)
+
+
+@admin.register(Attempt)
+class AttemptAdmin(admin.ModelAdmin):
+    list_display = ("question", "user", "attempted_at", "is_correct", "confidence")
+    search_fields = ("question__title", "note", "user__username")
+    list_filter = ("is_correct", "confidence", "attempted_at")
     readonly_fields = ("created_at",)

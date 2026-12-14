@@ -1,0 +1,101 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}複習分析｜StudyTrack{% endblock %}
+
+{% block page_css %}
+  <link rel="stylesheet" href="{% static 'final-study/css/review-analytics.css' %}">
+{% endblock %}
+
+{% block content %}
+  <main class="review-analytics shell" aria-labelledby="analytics-title">
+    <a class="review-analytics__back" href="{% url 'core:overview' %}">← 回到今日安排</a>
+    <header class="review-analytics__header">
+      <p class="review-analytics__eyebrow">REVIEW INSIGHTS</p>
+      <h1 id="analytics-title">複習分析</h1>
+      <p>從重做紀錄看見目前較需要加強的範圍，並從今天最優先的題目開始。</p>
+    </header>
+
+    <section class="review-analytics__section" aria-labelledby="priority-title">
+      <div class="review-analytics__section-heading">
+        <div>
+          <p class="review-analytics__eyebrow">TODAY'S PRIORITY</p>
+          <h2 id="priority-title">今日優先複習</h2>
+        </div>
+        <span>{{ analytics.due_question_count }} 題到期</span>
+      </div>
+      {% if analytics.due_questions %}
+        <ol class="review-analytics__priority-list">
+          {% for question in analytics.due_questions %}
+            <li>
+              <strong>{{ question }}</strong>
+              <span>{{ question.chapter.course.name }} ／ {{ question.chapter.name }}</span>
+            </li>
+          {% endfor %}
+        </ol>
+        <a class="theme-action review-analytics__action" href="{% url 'learning:review' %}">開始今日複習 →</a>
+      {% else %}
+        <p class="review-analytics__empty">目前沒有到期的複習題目。完成新的重做紀錄後，優先清單會顯示在這裡。</p>
+        <a class="review-analytics__text-link" href="{% url 'learning:course-list' %}">前往我的課程</a>
+      {% endif %}
+    </section>
+
+    <section class="review-analytics__section" aria-labelledby="trend-title">
+      <div class="review-analytics__section-heading">
+        <div>
+          <p class="review-analytics__eyebrow">RECENT PROGRESS</p>
+          <h2 id="trend-title">近期正確率</h2>
+        </div>
+      </div>
+      {% if analytics.trend.status == "insufficient" %}
+        <p class="review-analytics__empty">兩個連續的 7 天期間尚沒有足夠作答紀錄，完成幾次重做後就能比較近期變化。</p>
+      {% else %}
+        <div class="review-analytics__trend">
+          <div><span>{{ analytics.trend.previous_start|date:"n/j" }}–{{ analytics.trend.previous_end|date:"n/j" }}</span><strong>{{ analytics.trend.previous_accuracy }}%</strong><small>{{ analytics.trend.previous_attempt_count }} 次作答</small></div>
+          <div><span>{{ analytics.trend.recent_start|date:"n/j" }}–{{ analytics.trend.recent_end|date:"n/j" }}</span><strong>{{ analytics.trend.recent_accuracy }}%</strong><small>{{ analytics.trend.recent_attempt_count }} 次作答</small></div>
+        </div>
+        <p class="review-analytics__trend-status review-analytics__trend-status--{{ analytics.trend.status }}">
+          {% if analytics.trend.status == "improving" %}近期正確率正在提升。{% elif analytics.trend.status == "declining" %}近期正確率較前一期下降，先從今天的優先題目開始。{% else %}近期正確率與前一期持平。{% endif %}
+        </p>
+      {% endif %}
+    </section>
+
+    <section class="review-analytics__section" aria-labelledby="weakness-title">
+      <div class="review-analytics__section-heading">
+        <div>
+          <p class="review-analytics__eyebrow">WEAKNESS SUMMARY</p>
+          <h2 id="weakness-title">課程與章節弱點</h2>
+        </div>
+      </div>
+      {% if analytics.courses %}
+        <div class="review-analytics__summary-grid">
+          <div>
+            <h3>課程</h3>
+            <ul class="review-analytics__summary-list">
+              {% for course in analytics.courses %}
+                <li>
+                  <div><strong>{{ course.name }}</strong><span>{{ course.correct_count }}／{{ course.attempt_count }} 次答對</span></div>
+                  <div class="review-analytics__accuracy"><strong>{{ course.accuracy }}%</strong>{% if course.target_accuracy is not None %}<span class="{% if course.below_target %}is-below-target{% endif %}">{% if course.below_target %}未達{% else %}已達{% endif %}目標 {{ course.target_accuracy }}%</span>{% endif %}</div>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div>
+            <h3>章節</h3>
+            <ul class="review-analytics__summary-list">
+              {% for chapter in analytics.chapters %}
+                <li>
+                  <div><strong>{{ chapter.name }}</strong><span>{{ chapter.course_name }}・{{ chapter.correct_count }}／{{ chapter.attempt_count }} 次答對</span></div>
+                  <div class="review-analytics__accuracy"><strong>{{ chapter.accuracy }}%</strong></div>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      {% else %}
+        <p class="review-analytics__empty">還沒有重做紀錄，因此暫時無法判斷弱點。先從課程中的錯題建立第一次重做紀錄吧。</p>
+        <a class="review-analytics__text-link" href="{% url 'learning:course-list' %}">前往我的課程</a>
+      {% endif %}
+    </section>
+  </main>
+{% endblock %}

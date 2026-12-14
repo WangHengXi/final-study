@@ -154,25 +154,50 @@
     for (const course of payload.items) {
       const card = document.createElement("a");
       card.href = course.detail_url;
-      card.className = "paper-card group block rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-[#c8b8d2] hover:shadow-md sm:p-6";
+      card.className = "course-card";
 
       const row = document.createElement("div");
-      row.className = "flex items-center justify-between gap-4";
+      row.className = "course-card__heading";
       const content = document.createElement("div");
-      content.className = "min-w-0";
+      content.className = "course-card__identity";
       content.append(
-        makeElement("h2", "break-words text-xl font-bold group-hover:text-[#82748e]", course.name),
-        makeElement("p", "mt-2 break-all font-mono text-sm font-semibold tracking-wider text-[#77717e]", course.code),
-        makeElement("p", "mt-2 text-sm text-[#6f6777]", `建立者：${course.owner_display_name}`),
+        makeElement("h2", "course-card__title", course.name),
+        makeElement("p", "course-card__code", course.code),
+        makeElement("p", "course-card__owner", `建立者：${course.owner_display_name}`),
       );
       const arrow = makeElement(
         "span",
-        "shrink-0 text-xl text-[#a49baa] transition group-hover:translate-x-1 group-hover:text-[#82748e]",
+        "course-card__arrow",
         "→",
       );
       arrow.setAttribute("aria-hidden", "true");
       row.append(content, arrow);
-      card.append(row);
+      const metadata = document.createElement("dl");
+      metadata.className = "course-card__metadata";
+      const addMetadata = (label, value) => {
+        const item = document.createElement("div");
+        item.append(makeElement("dt", "course-card__label", label));
+        item.append(makeElement("dd", "course-card__value", value));
+        metadata.append(item);
+      };
+      addMetadata("章節", `${course.chapter_count} 個`);
+      addMetadata("錯題", `${course.question_count} 題`);
+      addMetadata("學習設定", course.has_learning_setting ? "已設定" : "尚未設定");
+      addMetadata("重做", `${course.attempt_count} 次`);
+
+      const progress = makeElement("p", "course-card__progress");
+      if (!course.question_count && !course.attempt_count) {
+        progress.textContent = "尚未開始整理";
+      } else if (course.last_attempted_at) {
+        const attemptedAt = new Date(course.last_attempted_at);
+        const dateText = Number.isNaN(attemptedAt.valueOf())
+          ? "最近一次重做"
+          : `最近重做：${attemptedAt.toLocaleDateString("zh-TW")}`;
+        progress.textContent = `${dateText}・${course.last_attempt_is_correct ? "答對" : "答錯"}`;
+      } else {
+        progress.textContent = "尚未有重做紀錄";
+      }
+      card.append(row, metadata, progress);
       list.append(card);
     }
   };

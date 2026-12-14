@@ -8,10 +8,15 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "celery>=5.7.0",
     "dj-database-url>=3.1.2",
-    "django>=6.1.2",
+    "django>=6.0,<6.1",
     "django-allauth[socialaccount]>=65.21.0",
+    "django-celery-beat>=2.9,<3",
+    "django-storages[s3]>=1.14.6",
+    "gunicorn>=27.0.1",
     "pillow>=13.0.0",
+    "psycopg[binary]>=3.2",
     "python-dotenv>=1.2.4",
     "redis>=8.1.0",
     "requests>=2.34.2",

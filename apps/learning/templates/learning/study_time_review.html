@@ -1,0 +1,38 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}讀書回顧｜StudyTrack{% endblock %}
+
+{% block page_css %}
+  <link rel="stylesheet" href="{% static 'final-study/css/study-timer.css' %}">
+{% endblock %}
+
+{% block content %}
+  <main class="study-timer study-time-review" aria-labelledby="study-time-review-title">
+    <header class="study-timer__header">
+      <p class="study-timer__eyebrow">STUDY REVIEW</p>
+      <h1 id="study-time-review-title">讀書回顧</h1>
+      <p>只統計已按下「結束並儲存」的讀書時間。</p>
+    </header>
+    <form class="study-time-review__month" method="get">
+      <label for="study-review-month">選擇月份</label>
+      <input id="study-review-month" type="month" name="month" value="{{ display_month|date:'Y-m' }}">
+      <button type="submit">查看</button>
+    </form>
+    <section class="study-time-review__summary" aria-label="本月讀書總計">
+      <p>{{ display_month|date:"Y 年 m 月" }}</p>
+      <strong>{{ total_focus_duration }}</strong>
+      <span>已完成讀書時間</span>
+    </section>
+    <section class="study-time-review__courses" aria-labelledby="course-totals-title">
+      <h2 id="course-totals-title">依課程整理</h2>
+      <ul>
+        {% for total in course_totals %}
+          <li><span>{{ total.course_name }}</span><strong>{{ total.focus_duration }}</strong></li>
+        {% empty %}
+          <li class="study-time-review__empty">本月尚無完成的讀書紀錄。進行中的計時會在結束並儲存後出現在這裡。</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </main>
+{% endblock %}

@@ -101,6 +101,20 @@ class MorandiVisualThemeTests(SimpleTestCase):
         for category_color in ("#756380", "#526A85", "#9A5D70", "#9A704F", "#58735D"):
             self.assertIn(category_color, calendar_source)
 
+    def test_learning_workspace_styles_use_theme_roles_and_respect_reduced_motion(self):
+        course_source = (
+            settings.BASE_DIR / "static/final-study/css/course-list.css"
+        ).read_text(encoding="utf-8")
+        calendar_source = (
+            settings.BASE_DIR / "static/final-study/css/study-calendar.css"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn("var(--border)", course_source)
+        self.assertIn("var(--surface)", course_source)
+        self.assertIn("var(--primary)", course_source)
+        self.assertIn("@media (prefers-reduced-motion: reduce)", course_source)
+        self.assertIn("@media (prefers-reduced-motion: reduce)", calendar_source)
+
 
 class MorandiVisualThemePageTests(TestCase):
     def setUp(self):

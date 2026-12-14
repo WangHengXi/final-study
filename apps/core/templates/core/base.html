@@ -1,6 +1,7 @@
-{% load static %}
+{% load static i18n %}
 <!doctype html>
-<html lang="zh-Hant" data-theme="{{ active_theme }}">
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{% if LANGUAGE_CODE == 'zh-hant' %}zh-Hant{% else %}{{ LANGUAGE_CODE }}{% endif %}" data-theme="{{ active_theme }}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

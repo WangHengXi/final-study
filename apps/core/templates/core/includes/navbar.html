@@ -1,35 +1,43 @@
-<nav class="site-navbar" aria-label="主要導覽" data-testid="shared-navbar">
+{% load i18n %}
+<nav class="site-navbar" aria-label="{% translate '主要導覽' %}" data-testid="shared-navbar">
   <div class="site-navbar__inner">
     <a class="site-navbar__brand" href="{% url 'core:home' %}">StudyTrack</a>
 
     <div class="site-navbar__links">
       {% if user.is_authenticated %}
         <details class="site-navbar__menu" data-navbar-disclosure>
-          <summary aria-label="開啟備考選單">選單</summary>
+          <summary aria-label="{% translate '開啟備考選單' %}">{% translate "選單" %}</summary>
           <div class="site-navbar__menu-panel">
-            <a href="{% url 'core:overview' %}">備考 Overview</a>
-            <a href="{% url 'learning:study-calendar' %}">行事曆</a>
-            <a href="{% url 'learning:course-list' %}">我的課程</a>
-            <span class="site-navbar__menu-soon">複習分析（即將推出）</span>
+            <a href="{% url 'core:overview' %}">{% translate "備考 Overview" %}</a>
+            <a href="{% url 'learning:study-calendar' %}">{% translate "行事曆" %}</a>
+            <a href="{% url 'learning:study-timer' %}">{% translate "讀書計時" %}</a>
+            <a href="{% url 'learning:study-time-review' %}">{% translate "讀書回顧" %}</a>
+            <a href="{% url 'learning:course-list' %}">{% translate "我的課程" %}</a>
+            <a href="{% url 'social:study-buddies' %}">{% translate "讀書夥伴" %}{% if study_buddy_attention %}<span class="site-navbar__attention" data-testid="study-buddy-attention" aria-label="{% translate '有新的讀書夥伴互動' %}"></span>{% endif %}</a>
+            <a href="{% url 'learning:review-analytics' %}">{% translate "複習分析" %}</a>
           </div>
         </details>
         <details class="site-navbar__account" data-navbar-disclosure>
-          <summary aria-label="開啟帳號選單">
-            <span class="site-navbar__avatar" data-testid="account-avatar">{{ active_user_avatar_text }}</span>
+          <summary aria-label="{% translate '開啟帳號選單' %}">
+            {% if active_user_avatar_url %}
+              <img class="site-navbar__avatar site-navbar__avatar--image" data-testid="account-avatar" src="{{ active_user_avatar_url }}" alt="{% blocktranslate with name=active_user_display_name %}{{ name }} 的頭像{% endblocktranslate %}">
+            {% else %}
+              <span class="site-navbar__avatar" data-testid="account-avatar">{{ active_user_avatar_text }}</span>
+            {% endif %}
             <span class="site-navbar__account-name">{{ active_user_display_name }}</span>
           </summary>
           <div class="site-navbar__account-panel">
-            <a href="{% url 'core:profile' %}">我的個人頁</a>
-            <a href="{% url 'core:settings' %}">偏好設定</a>
+            <a href="{% url 'core:profile' %}">{% translate "我的個人頁" %}</a>
+            <a href="{% url 'core:settings' %}">{% translate "偏好設定" %}</a>
             <form method="post" action="{% url 'account_logout' %}">
               {% csrf_token %}
-              <button type="submit">登出</button>
+              <button type="submit">{% translate "登出" %}</button>
             </form>
           </div>
         </details>
       {% else %}
-        <a href="{% url 'account_login' %}">登入</a>
-        <a class="site-navbar__primary" href="{% url 'account_signup' %}">註冊</a>
+        <a href="{% url 'account_login' %}">{% translate "登入" %}</a>
+        <a class="site-navbar__primary" href="{% url 'account_signup' %}">{% translate "註冊" %}</a>
       {% endif %}
     </div>
   </div>

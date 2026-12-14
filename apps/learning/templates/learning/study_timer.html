@@ -1,0 +1,91 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}讀書計時｜StudyTrack{% endblock %}
+
+{% block page_css %}
+  <link rel="stylesheet" href="{% static 'final-study/css/study-timer.css' %}">
+  <script src="{% static 'final-study/js/study-timer.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+  <main class="study-timer" aria-labelledby="study-timer-title">
+    <header class="study-timer__header">
+      <p class="study-timer__eyebrow">FOCUS SESSION</p>
+      <h1 id="study-timer-title">把這段時間留給自己</h1>
+      <p>選好課程後開始計時；結束時會自動寫入本月讀書回顧。</p>
+    </header>
+    {% if messages %}
+      <section class="study-timer__notices" aria-label="操作訊息" aria-live="polite">
+        {% for message in messages %}<p class="study-timer__notice">{{ message }}{% if message.tags == 'success' %} <a href="{% url 'learning:study-time-review' %}">查看讀書回顧</a>{% endif %}</p>{% endfor %}
+      </section>
+    {% endif %}
+    {% if active_timer %}
+      <section class="study-timer__active" aria-label="進行中的讀書計時" data-study-timer
+        data-mode="{{ active_timer.mode }}"
+        data-phase="{{ active_timer.phase }}"
+        data-phase-started-at="{{ active_timer.phase_started_at|date:'c' }}"
+        data-accumulated-focus-seconds="{{ active_timer.accumulated_focus_seconds }}"
+        data-focus-minutes="{{ active_timer.focus_minutes|default:'' }}"
+        data-break-minutes="{{ active_timer.break_minutes|default:'' }}"
+        data-awaiting-continue="{{ awaiting_continue|yesno:'true,false' }}">
+        <div class="study-timer__active-meta">
+          <p class="study-timer__course">{{ active_timer.course.name|default:"已刪除課程" }}</p>
+          <p class="study-timer__mode">{{ active_timer.get_mode_display }}<span aria-hidden="true"> · </span><span data-timer-phase>{{ active_timer.get_phase_display }}</span></p>
+        </div>
+        <time class="study-timer__clock" data-timer-clock aria-live="off">00:00:00</time>
+        <p data-timer-summary>{% if awaiting_continue %}要繼續讀書嗎？{% endif %}</p>
+        <div class="study-timer__actions" data-timer-standard-actions{% if awaiting_continue %} hidden{% endif %}>
+          <form method="post" action="{% url 'learning:study-timer-stop' %}">{% csrf_token %}<button type="submit">結束並儲存</button></form>
+          <form method="post" action="{% url 'learning:study-timer-discard' %}">{% csrf_token %}<button class="study-timer__discard" type="submit">放棄計時</button></form>
+        </div>
+        <div class="study-timer__actions" data-timer-continue-actions{% if not awaiting_continue %} hidden{% endif %}>
+          <form method="post" action="{% url 'learning:study-timer-continue' %}">{% csrf_token %}<button type="submit">繼續讀書</button></form>
+          <form method="post" action="{% url 'learning:study-timer-stop' %}">{% csrf_token %}<button class="study-timer__discard" type="submit">結束並儲存</button></form>
+        </div>
+      </section>
+    {% elif has_courses %}
+      <form class="study-timer__form" method="post" action="{% url 'learning:study-timer-start' %}" data-timer-start-form>
+        {% csrf_token %}
+        <div class="study-timer__form-heading">
+          <h2>開始新的專注時段</h2>
+          <p>正向計時適合自由安排；番茄鐘會在讀書與休息之間自動切換。</p>
+        </div>
+        <div class="study-timer__fields">
+          <div class="study-timer__field">
+            {{ form.course.label_tag }}
+            {{ form.course }}
+            {{ form.course.errors }}
+          </div>
+          <div class="study-timer__field">
+            {{ form.mode.label_tag }}
+            {{ form.mode }}
+            {{ form.mode.errors }}
+          </div>
+          <div class="study-timer__pomodoro-fields" data-pomodoro-settings hidden>
+            <div class="study-timer__field">
+              {{ form.focus_minutes.label_tag }}
+              {{ form.focus_minutes }}
+              <small>每一輪專注多久？</small>
+              {{ form.focus_minutes.errors }}
+            </div>
+            <div class="study-timer__field">
+              {{ form.break_minutes.label_tag }}
+              {{ form.break_minutes }}
+              <small>每一輪之間休息多久？</small>
+              {{ form.break_minutes.errors }}
+            </div>
+          </div>
+        </div>
+        <button class="study-timer__primary-action" type="submit">開始計時 <span aria-hidden="true">→</span></button>
+      </form>
+    {% else %}
+      <section class="study-timer__empty" aria-labelledby="timer-empty-title">
+        <h2 id="timer-empty-title">需要先建立一門課程</h2>
+        <p>讀書計時會依課程整理時間；先新增課程，再回來開始專注時段。</p>
+        <a class="study-timer__primary-action study-timer__link" href="{% url 'learning:course-create' %}">新增課程 <span aria-hidden="true">→</span></a>
+        <a class="study-timer__secondary-link" href="{% url 'learning:course-list' %}">查看我的課程</a>
+      </section>
+    {% endif %}
+  </main>
+{% endblock %}

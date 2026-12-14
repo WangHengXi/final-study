@@ -8,15 +8,38 @@
     <section class="profile-card profile-card--form">
       <p class="profile-eyebrow">PROFILE</p>
       <h1 id="profile-edit-title">編輯個人資料</h1>
-      <form method="post" class="profile-form">
+      <form method="post" enctype="multipart/form-data" class="profile-form">
         {% csrf_token %}
         {% if form.errors %}<p class="profile-form__error">請確認下列欄位。</p>{% endif %}
-        {% for field in form %}
+        <section class="profile-form__avatar" aria-labelledby="profile-avatar-title">
+          <h2 id="profile-avatar-title">個人頭像</h2>
+          {% if avatar_url %}
+            <img class="profile-avatar profile-avatar--image profile-avatar--preview" data-testid="profile-edit-avatar" src="{{ avatar_url }}" alt="{{ resolved_display_name }} 的頭像">
+          {% else %}
+            <div class="profile-avatar profile-avatar--preview" data-testid="profile-edit-avatar">{{ avatar_text }}</div>
+          {% endif %}
+          {% if avatar_url %}<p class="profile-form__hint">目前使用中的頭像</p>{% endif %}
+          {% if avatar_error %}<p class="profile-form__error">{{ avatar_error }}</p>{% endif %}
           <div class="profile-form__field">
-            {{ field.label_tag }}
-            {{ field }}
-            {% for error in field.errors %}<p class="profile-form__error">{{ error }}</p>{% endfor %}
+            <label for="{{ form.avatar.id_for_label }}">{% if avatar_url %}更換照片{% else %}上傳照片{% endif %}</label>
+            {{ form.avatar }}
+            {% for error in form.avatar.errors %}<p class="profile-form__error">{{ error }}</p>{% endfor %}
           </div>
+          {% if avatar_url %}
+            <div class="profile-form__remove">
+              {{ form.remove_avatar }}
+              {{ form.remove_avatar.label_tag }}
+            </div>
+          {% endif %}
+        </section>
+        {% for field in form %}
+          {% if field.name == "username" or field.name == "display_name" or field.name == "bio" %}
+            <div class="profile-form__field">
+              {{ field.label_tag }}
+              {{ field }}
+              {% for error in field.errors %}<p class="profile-form__error">{{ error }}</p>{% endfor %}
+            </div>
+          {% endif %}
         {% endfor %}
         <div class="profile-form__actions">
           <a href="{% url 'core:profile' %}">取消</a>

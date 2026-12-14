@@ -1,0 +1,74 @@
+:root {
+  --page-bg: #faf9fc;
+  --surface: #ffffff;
+  --surface-subtle: #eeeaf2;
+  --primary: #766782;
+  --primary-surface: #eeeaf2;
+  --primary-surface-hover: #e2dbe9;
+  --border: #ddd5e4;
+  --text: #403849;
+  --text-muted: #6f6678;
+  --focus: #766782;
+  --error-text: #7a354a;
+  --paper: var(--page-bg);
+  --ink: var(--text);
+  --muted: var(--text-muted);
+  --plum: var(--primary);
+  --plum-pale: var(--surface-subtle);
+  --line: var(--border);
+  --card: var(--surface);
+  --card-radius: 16px;
+  --button-radius: 999px;
+}
+
+html,
+body {
+  background: var(--page-bg) !important;
+  color: var(--text) !important;
+}
+
+input,
+textarea,
+select {
+  border-color: var(--border) !important;
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
+}
+
+input:disabled,
+textarea:disabled,
+select:disabled,
+button:disabled {
+  background-color: var(--surface-subtle) !important;
+  color: var(--text-muted) !important;
+  cursor: not-allowed;
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--focus) !important;
+  outline-offset: 3px;
+  border-color: var(--focus) !important;
+}
+
+.paper-card {
+  background-color: var(--surface) !important;
+}
+
+.theme-action {
+  border-color: var(--primary) !important;
+  background-color: var(--primary-surface) !important;
+  color: var(--text) !important;
+}
+
+.theme-action:hover {
+  background-color: var(--primary-surface-hover) !important;
+}
+
+.theme-error {
+  border-left: 3px solid var(--error-text);
+  color: var(--error-text);
+}

@@ -1,3 +1,5 @@
+import re
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.staticfiles import finders
@@ -61,9 +63,10 @@ class FinalStudyLearningAssetTests(TestCase):
 
         for stylesheet, response in pages.items():
             with self.subTest(stylesheet=stylesheet):
-                self.assertContains(
-                    response,
-                    f'href="{static(f"final-study/css/{stylesheet}")}"',
+                stylesheet_url = static(f"final-study/css/{stylesheet}")
+                self.assertRegex(
+                    response.content.decode(),
+                    rf'href="{re.escape(stylesheet_url)}(?:\?[^\"]+)?"',
                 )
                 self.assertNotContains(response, "<style>")
                 self.assertContains(response, "https://cdn.tailwindcss.com")
@@ -111,3 +114,4 @@ class FinalStudyAccountAssetTests(TestCase):
 
     def test_account_stylesheet_is_discoverable(self):
         self.assertIsNotNone(finders.find("final-study/css/account.css"))
+

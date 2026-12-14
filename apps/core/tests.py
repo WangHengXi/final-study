@@ -7,7 +7,64 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.learning.models import Course, StudyTask
+from apps.accounts.models import UserProfile
+from apps.learning.models import Attempt, Chapter, Course, CourseSetting, Question, StudyTask
+
+
+class LanguageSelectionTests(TestCase):
+    def test_guest_can_store_english_in_the_current_session(self):
+        response = self.client.post(
+            reverse("core:set-language"),
+            {"language": "en", "next": reverse("core:home")},
+        )
+
+        self.assertRedirects(response, reverse("core:home"))
+        self.assertEqual(self.client.session["interface_language"], "en")
+
+    def test_locale_settings_only_advertise_traditional_chinese_and_english(self):
+        self.assertEqual(settings.LANGUAGE_CODE, "zh-hant")
+        self.assertEqual(dict(settings.LANGUAGES), {"zh-hant": "繁體中文", "en": "English"})
+        self.assertIn("django.middleware.locale.LocaleMiddleware", settings.MIDDLEWARE)
+
+    def test_invalid_language_and_external_return_url_fall_back_safely(self):
+        response = self.client.post(
+            reverse("core:set-language"),
+            {"language": "fr", "next": "https://example.test/away"},
+        )
+
+        self.assertRedirects(response, reverse("core:home"))
+        self.assertNotIn("interface_language", self.client.session)
+        self.assertEqual(self.client.get(reverse("core:home"))["Content-Language"], "zh-hant")
+
+    def test_guest_session_language_is_used_until_a_signed_in_profile_overrides_it(self):
+        session = self.client.session
+        session["interface_language"] = "en"
+        session.save()
+
+        self.assertEqual(self.client.get(reverse("core:home"))["Content-Language"], "en")
+
+        user = get_user_model().objects.create_user(
+            username="profile-locale-owner",
+            password="test-password",
+        )
+        UserProfile.objects.create(user=user, language="zh-hant")
+        self.client.force_login(user)
+
+        self.assertEqual(self.client.get(reverse("core:overview"))["Content-Language"], "zh-hant")
+
+    def test_english_profile_renders_translated_shared_navigation(self):
+        user = get_user_model().objects.create_user(
+            username="english-navigation-owner",
+            password="test-password",
+        )
+        UserProfile.objects.create(user=user, language="en")
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("core:overview"))
+
+        self.assertContains(response, "Study overview")
+        self.assertContains(response, "Calendar")
+        self.assertContains(response, 'lang="en"')
 
 
 class AnchorParser(HTMLParser):
@@ -31,6 +88,31 @@ class AnchorParser(HTMLParser):
             self.links.append(("".join(self._text).strip(), self._href))
             self._href = None
             self._text = []
+
+
+class DashboardStructureParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.stack = []
+        self.section_ancestors = {}
+        self.section_order = []
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        self.stack.append((tag, attributes))
+        labelled_by = attributes.get("aria-labelledby")
+        if tag == "section" and labelled_by:
+            self.section_order.append(labelled_by)
+            self.section_ancestors[labelled_by] = [
+                ancestor_attributes.get("class", "")
+                for _, ancestor_attributes in self.stack[:-1]
+            ]
+
+    def handle_endtag(self, tag):
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == tag:
+                del self.stack[index:]
+                break
 
 
 class HomePageTests(TestCase):
@@ -112,8 +194,9 @@ class HomePageTests(TestCase):
         self.assertContains(response, "dashboard-todo--completed")
         self.assertContains(response, "統計學")
         self.assertContains(response, 'name="return_to" value="overview"')
+        today_titles = [task.title for task in response.context["today_tasks"]]
+        self.assertEqual(today_titles, ["今天未完成的安排", "今天已完成的安排"])
         self.assertNotContains(response, "其他使用者的安排")
-        self.assertNotContains(response, "不是今天的安排")
 
     def test_dashboard_shows_an_empty_state_for_today(self):
         user = get_user_model().objects.create_user(
@@ -126,6 +209,112 @@ class HomePageTests(TestCase):
 
         self.assertContains(response, "今天還沒有安排")
         self.assertContains(response, "新增今天事項")
+
+    def test_dashboard_groups_daily_tasks_and_review_before_weekly_plan(self):
+        user = get_user_model().objects.create_user(
+            username="dashboard-column-owner",
+            password="test-password",
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("core:overview"))
+
+        parser = DashboardStructureParser()
+        parser.feed(response.content.decode())
+        daily_tasks_ancestors = parser.section_ancestors["today-tasks-title"]
+        daily_review_ancestors = parser.section_ancestors["due-review-title"]
+        weekly_plan_ancestors = parser.section_ancestors["weekly-plan-title"]
+
+        self.assertIn("dashboard-column dashboard-column--daily", daily_tasks_ancestors)
+        self.assertIn("dashboard-column dashboard-column--daily", daily_review_ancestors)
+        self.assertNotIn("dashboard-column dashboard-column--daily", weekly_plan_ancestors)
+        self.assertEqual(
+            [
+                section
+                for section in parser.section_order
+                if section
+                in {"today-tasks-title", "due-review-title", "weekly-plan-title"}
+            ],
+            ["today-tasks-title", "due-review-title", "weekly-plan-title"],
+        )
+
+    def test_dashboard_keeps_review_in_daily_column_after_multiple_tasks(self):
+        user = get_user_model().objects.create_user(
+            username="dashboard-column-multiple-tasks",
+            password="test-password",
+        )
+        StudyTask.objects.create(
+            owner=user,
+            scheduled_date=timezone.localdate(),
+            title="第一項今日待辦",
+        )
+        StudyTask.objects.create(
+            owner=user,
+            scheduled_date=timezone.localdate(),
+            title="第二項今日待辦",
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("core:overview"))
+
+        parser = DashboardStructureParser()
+        parser.feed(response.content.decode())
+        self.assertIn(
+            "dashboard-column dashboard-column--daily",
+            parser.section_ancestors["due-review-title"],
+        )
+
+    def test_dashboard_shows_private_due_review_count_and_entry_point(self):
+        user = get_user_model().objects.create_user(
+            username="review-dashboard-owner", password="test-password"
+        )
+        other_user = get_user_model().objects.create_user(
+            username="review-dashboard-other", password="test-password"
+        )
+        course = Course.objects.create(owner=user, name="線代", code="MATH301")
+        CourseSetting.objects.create(course=course, review_interval=1)
+        chapter = Chapter.objects.create(course=course, name="向量", order=1)
+        due_question = Question.objects.create(chapter=chapter, title="自己的到期題")
+        Attempt.objects.create(
+            question=due_question,
+            user=user,
+            attempted_at=timezone.now() - timedelta(days=2),
+            is_correct=False,
+        )
+        other_course = Course.objects.create(
+            owner=other_user, name="他人課程", code="OTHER401"
+        )
+        CourseSetting.objects.create(course=other_course, review_interval=1)
+        other_question = Question.objects.create(
+            chapter=Chapter.objects.create(course=other_course, name="他人章節", order=1),
+            title="他人的到期題",
+        )
+        Attempt.objects.create(
+            question=other_question,
+            user=other_user,
+            attempted_at=timezone.now() - timedelta(days=2),
+            is_correct=False,
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("core:overview"))
+
+        self.assertContains(response, "今日複習")
+        self.assertContains(response, "1 題到期")
+        self.assertContains(response, reverse("learning:review"))
+        self.assertNotContains(response, "自己的到期題")
+        self.assertNotContains(response, "他人的到期題")
+
+    def test_dashboard_shows_no_due_review_state(self):
+        user = get_user_model().objects.create_user(
+            username="no-review-dashboard", password="test-password"
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("core:overview"))
+
+        self.assertContains(response, "0 題到期")
+        self.assertContains(response, "目前沒有到期的複習題目。")
 
     def test_dashboard_builds_a_private_monday_to_sunday_week_plan(self):
         user = get_user_model().objects.create_user(
